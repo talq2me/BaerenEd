@@ -1,116 +1,119 @@
 {
-  "start_date": "2026-11-23",
+  "start_date": "2026-12-07",
   "lang": "en",
   "words": [
     {
-      "word": "seed",
-      "sentence": "The seed grew into a tall flower.",
+      "word": "tie",
+      "sentence": "He put on his tie for the concert.",
       "syllables": [
-        "seed"
+        "tie"
       ],
       "audio": {
-        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/seed.ogg",
-        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/seed__sentence.ogg"
+        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/tie.ogg",
+        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/tie__sentence.ogg"
       }
     },
     {
-      "word": "clean",
-      "sentence": "I clean my room every Saturday.",
+      "word": "pie",
+      "sentence": "We baked a pie for dessert.",
       "syllables": [
-        "clean"
+        "pie"
       ],
       "audio": {
-        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/clean.ogg",
-        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/clean__sentence.ogg"
+        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/pie.ogg",
+        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/pie__sentence.ogg"
       }
     },
     {
-      "word": "sleep",
-      "sentence": "I go to sleep at eight o'clock.",
+      "word": "lies",
+      "sentence": "The book lies on the table.",
       "syllables": [
-        "sleep"
+        "lies"
       ],
       "audio": {
-        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/sleep.ogg",
-        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/sleep__sentence.ogg"
+        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/lies.ogg",
+        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/lies__sentence.ogg"
       }
     },
     {
-      "word": "mean",
-      "sentence": "What does this word mean?",
+      "word": "right",
+      "sentence": "Turn right at the next street.",
       "syllables": [
-        "mean"
+        "right"
       ],
       "audio": {
-        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/mean.ogg",
-        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/mean__sentence.ogg"
+        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/right.ogg",
+        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/right__sentence.ogg"
       }
     },
     {
-      "word": "roam",
-      "sentence": "Cows roam freely in the big field.",
+      "word": "bright",
+      "sentence": "The sun is bright this morning.",
       "syllables": [
-        "roam"
+        "bright"
       ],
       "audio": {
-        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/roam.ogg",
-        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/roam__sentence.ogg"
+        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/bright.ogg",
+        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/bright__sentence.ogg"
       }
     },
     {
-      "word": "soap",
-      "sentence": "Wash your hands with soap and water.",
+      "word": "flight",
+      "sentence": "Our flight leaves at noon.",
       "syllables": [
-        "soap"
+        "flight"
       ],
       "audio": {
-        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/soap.ogg",
-        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/soap__sentence.ogg"
+        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/flight.ogg",
+        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/flight__sentence.ogg"
       }
     },
     {
-      "word": "toe",
-      "sentence": "I stubbed my toe on the chair.",
+      "word": "maintain",
+      "sentence": "We maintain our garden every week.",
       "syllables": [
-        "toe"
+        "main",
+        "tain"
       ],
       "audio": {
-        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/toe.ogg",
-        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/toe__sentence.ogg"
+        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/maintain.ogg",
+        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/maintain__sentence.ogg"
       }
     },
     {
-      "word": "snow",
-      "sentence": "We built a fort out of snow.",
+      "word": "crossroad",
+      "sentence": "We stopped at the crossroad.",
       "syllables": [
-        "snow"
+        "cross",
+        "road"
       ],
       "audio": {
-        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/snow.ogg",
-        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/snow__sentence.ogg"
+        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/crossroad.ogg",
+        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/crossroad__sentence.ogg"
       }
     },
     {
-      "word": "throw",
-      "sentence": "Please throw the ball to me.",
+      "word": "today",
+      "sentence": "We have library time today.",
       "syllables": [
-        "throw"
+        "to",
+        "day"
       ],
       "audio": {
-        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/throw.ogg",
-        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/throw__sentence.ogg"
+        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/today.ogg",
+        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/today__sentence.ogg"
       }
     },
     {
-      "word": "oatmeal",
-      "sentence": "I eat oatmeal for breakfast.",
+      "word": "seaweed",
+      "sentence": "The crab hid in the seaweed.",
       "syllables": [
-        "oat",
-        "meal"
+        "sea",
+        "weed"
       ],
       "audio": {
-        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/oatmeal.ogg",
-        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/oatmeal__sentence.ogg"
+        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/seaweed.ogg",
+        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/AM/seaweed__sentence.ogg"
       }
     }
   ]

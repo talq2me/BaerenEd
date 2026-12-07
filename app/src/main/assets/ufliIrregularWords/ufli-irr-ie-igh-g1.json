@@ -1,0 +1,82 @@
+[
+  {
+    "prompt": {
+      "text": "Build the irregular word: always. (They always keep the light on.)",
+      "lang": "eng",
+      "displayText": true
+    },
+    "question": {
+      "text": "always",
+      "lang": "eng",
+      "displayText": true
+    },
+    "correctChoices": [
+      {
+        "text": "a"
+      },
+      {
+        "text": "l"
+      },
+      {
+        "text": "w"
+      },
+      {
+        "text": "a"
+      },
+      {
+        "text": "y"
+      },
+      {
+        "text": "s"
+      }
+    ],
+    "extraChoices": [
+      {
+        "text": "e"
+      },
+      {
+        "text": "o"
+      }
+    ]
+  },
+  {
+    "prompt": {
+      "text": "Build the irregular word: almost. (We are almost done with the pie!)",
+      "lang": "eng",
+      "displayText": true
+    },
+    "question": {
+      "text": "almost",
+      "lang": "eng",
+      "displayText": true
+    },
+    "correctChoices": [
+      {
+        "text": "a"
+      },
+      {
+        "text": "l"
+      },
+      {
+        "text": "m"
+      },
+      {
+        "text": "o"
+      },
+      {
+        "text": "s"
+      },
+      {
+        "text": "t"
+      }
+    ],
+    "extraChoices": [
+      {
+        "text": "e"
+      },
+      {
+        "text": "y"
+      }
+    ]
+  }
+]
