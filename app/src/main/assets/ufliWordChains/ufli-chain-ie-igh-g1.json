@@ -1,0 +1,198 @@
+{
+  "id": "ufli-chain-ie-igh-g1",
+  "concept": "ie-igh",
+  "lang": "eng",
+  "groups": [
+    {
+      "id": "chain-1",
+      "seed": {
+        "word": "sight",
+        "prompt": "Write the word sight.",
+        "correctChoices": [
+          {
+            "text": "s"
+          },
+          {
+            "text": "igh"
+          },
+          {
+            "text": "t"
+          }
+        ],
+        "extraChoices": [
+          {
+            "text": "f"
+          },
+          {
+            "text": "n"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "from": "sight",
+          "to": "fight",
+          "prompt": "Say sight. Change s to f. Build fight.",
+          "correctChoices": [
+            {
+              "text": "f"
+            },
+            {
+              "text": "igh"
+            },
+            {
+              "text": "t"
+            }
+          ],
+          "extraChoices": [
+            {
+              "text": "s"
+            },
+            {
+              "text": "n"
+            }
+          ]
+        },
+        {
+          "from": "fight",
+          "to": "night",
+          "prompt": "Say fight. Change f to n. Build night.",
+          "correctChoices": [
+            {
+              "text": "n"
+            },
+            {
+              "text": "igh"
+            },
+            {
+              "text": "t"
+            }
+          ],
+          "extraChoices": [
+            {
+              "text": "f"
+            },
+            {
+              "text": "l"
+            }
+          ]
+        },
+        {
+          "from": "night",
+          "to": "light",
+          "prompt": "Say night. Change n to l. Build light.",
+          "correctChoices": [
+            {
+              "text": "l"
+            },
+            {
+              "text": "igh"
+            },
+            {
+              "text": "t"
+            }
+          ],
+          "extraChoices": [
+            {
+              "text": "n"
+            },
+            {
+              "text": "s"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chain-2",
+      "seed": {
+        "word": "lie",
+        "prompt": "Write the word lie.",
+        "correctChoices": [
+          {
+            "text": "l"
+          },
+          {
+            "text": "ie"
+          }
+        ],
+        "extraChoices": [
+          {
+            "text": "p"
+          },
+          {
+            "text": "t"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "from": "lie",
+          "to": "pie",
+          "prompt": "Say lie. Change l to p. Build pie.",
+          "correctChoices": [
+            {
+              "text": "p"
+            },
+            {
+              "text": "ie"
+            }
+          ],
+          "extraChoices": [
+            {
+              "text": "l"
+            },
+            {
+              "text": "t"
+            }
+          ]
+        },
+        {
+          "from": "pie",
+          "to": "tie",
+          "prompt": "Say pie. Change p to t. Build tie.",
+          "correctChoices": [
+            {
+              "text": "t"
+            },
+            {
+              "text": "ie"
+            }
+          ],
+          "extraChoices": [
+            {
+              "text": "p"
+            },
+            {
+              "text": "l"
+            }
+          ]
+        },
+        {
+          "from": "tie",
+          "to": "ties",
+          "prompt": "Say tie. Add s at the end. Build ties.",
+          "correctChoices": [
+            {
+              "text": "t"
+            },
+            {
+              "text": "ie"
+            },
+            {
+              "text": "s"
+            }
+          ],
+          "extraChoices": [
+            {
+              "text": "p"
+            },
+            {
+              "text": "l"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
