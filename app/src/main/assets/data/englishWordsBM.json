@@ -1,250 +1,256 @@
 {
-  "start_date": "2026-11-30",
+  "start_date": "2026-12-07",
   "lang": "en",
   "words": [
     {
-      "word": "searching",
-      "sentence": "I spent all afternoon searching for my lost mitten.",
+      "word": "athlete",
+      "sentence": "The fast athlete ran across the field.",
       "syllables": [
-        "search",
-        "ing"
+        "ath",
+        "lete"
       ],
       "audio": {
-        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/searching.ogg",
-        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/searching__sentence.ogg"
+        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/athlete.ogg",
+        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/athlete__sentence.ogg"
       }
     },
     {
-      "word": "earnest",
-      "sentence": "He gave an earnest promise to do his best.",
+      "word": "proceed",
+      "sentence": "You may proceed to the next room.",
       "syllables": [
-        "ear",
-        "nest"
+        "pro",
+        "ceed"
       ],
       "audio": {
-        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/earnest.ogg",
-        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/earnest__sentence.ogg"
+        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/proceed.ogg",
+        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/proceed__sentence.ogg"
       }
     },
     {
-      "word": "earthenware",
-      "sentence": "The earthenware bowl was made from baked clay.",
-      "syllables": [
-        "earth",
-        "en",
-        "ware"
-      ],
-      "audio": {
-        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/earthenware.ogg",
-        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/earthenware__sentence.ogg"
-      }
-    },
-    {
-      "word": "research",
-      "sentence": "We did research at the library about polar bears.",
-      "syllables": [
-        "re",
-        "search"
-      ],
-      "audio": {
-        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/research.ogg",
-        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/research__sentence.ogg"
-      }
-    },
-    {
-      "word": "earning",
-      "sentence": "She is earning money by shoveling snow.",
-      "syllables": [
-        "earn",
-        "ing"
-      ],
-      "audio": {
-        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/earning.ogg",
-        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/earning__sentence.ogg"
-      }
-    },
-    {
-      "word": "rehearsal",
-      "sentence": "The band had a rehearsal before the big concert.",
-      "syllables": [
-        "re",
-        "hears",
-        "al"
-      ],
-      "audio": {
-        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/rehearsal.ogg",
-        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/rehearsal__sentence.ogg"
-      }
-    },
-    {
-      "word": "millionaire",
-      "sentence": "The millionaire gave a lot of money to the school.",
-      "syllables": [
-        "mil",
-        "lion",
-        "aire"
-      ],
-      "audio": {
-        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/millionaire.ogg",
-        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/millionaire__sentence.ogg"
-      }
-    },
-    {
-      "word": "stairway",
-      "sentence": "The stairway leads up to the attic.",
-      "syllables": [
-        "stair",
-        "way"
-      ],
-      "audio": {
-        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/stairway.ogg",
-        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/stairway__sentence.ogg"
-      }
-    },
-    {
-      "word": "unfairly",
-      "sentence": "He felt he was treated unfairly in the game.",
-      "syllables": [
-        "un",
-        "fair",
-        "ly"
-      ],
-      "audio": {
-        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/unfairly.ogg",
-        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/unfairly__sentence.ogg"
-      }
-    },
-    {
-      "word": "questionnaire",
-      "sentence": "Please fill out the questionnaire about your favourite foods.",
-      "syllables": [
-        "ques",
-        "tion",
-        "naire"
-      ],
-      "audio": {
-        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/questionnaire.ogg",
-        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/questionnaire__sentence.ogg"
-      }
-    },
-    {
-      "word": "despair",
-      "sentence": "She was in despair when she lost her puppy.",
+      "word": "delete",
+      "sentence": "Please delete that wrong letter.",
       "syllables": [
         "de",
-        "spair"
+        "lete"
       ],
       "audio": {
-        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/despair.ogg",
-        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/despair__sentence.ogg"
+        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/delete.ogg",
+        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/delete__sentence.ogg"
       }
     },
     {
-      "word": "silverware",
-      "sentence": "Set the silverware next to each plate.",
+      "word": "extreme",
+      "sentence": "The weather was very extreme today.",
       "syllables": [
-        "sil",
-        "ver",
-        "ware"
+        "ex",
+        "treme"
       ],
       "audio": {
-        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/silverware.ogg",
-        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/silverware__sentence.ogg"
+        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/extreme.ogg",
+        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/extreme__sentence.ogg"
       }
     },
     {
-      "word": "compared",
-      "sentence": "We compared our answers to see who was right.",
+      "word": "repeated",
+      "sentence": "He repeated the song for us.",
+      "syllables": [
+        "re",
+        "peat",
+        "ed"
+      ],
+      "audio": {
+        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/repeated.ogg",
+        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/repeated__sentence.ogg"
+      }
+    },
+    {
+      "word": "esteem",
+      "sentence": "She has high self esteem.",
+      "syllables": [
+        "es",
+        "teem"
+      ],
+      "audio": {
+        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/esteem.ogg",
+        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/esteem__sentence.ogg"
+      }
+    },
+    {
+      "word": "reasonable",
+      "sentence": "The toy had a very reasonable price.",
+      "syllables": [
+        "rea",
+        "son",
+        "a",
+        "ble"
+      ],
+      "audio": {
+        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/reasonable.ogg",
+        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/reasonable__sentence.ogg"
+      }
+    },
+    {
+      "word": "revealed",
+      "sentence": "The magician revealed the trick.",
+      "syllables": [
+        "re",
+        "vealed"
+      ],
+      "audio": {
+        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/revealed.ogg",
+        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/revealed__sentence.ogg"
+      }
+    },
+    {
+      "word": "complete",
+      "sentence": "I can complete my puzzle now.",
       "syllables": [
         "com",
-        "pared"
+        "plete"
       ],
       "audio": {
-        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/compared.ogg",
-        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/compared__sentence.ogg"
+        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/complete.ogg",
+        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/complete__sentence.ogg"
       }
     },
     {
-      "word": "carefully",
-      "sentence": "Carry the glass of water carefully.",
+      "word": "greasy",
+      "sentence": "The pizza slice was a bit greasy.",
       "syllables": [
-        "care",
-        "ful",
-        "ly"
+        "greas",
+        "y"
       ],
       "audio": {
-        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/carefully.ogg",
-        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/carefully__sentence.ogg"
+        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/greasy.ogg",
+        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/greasy__sentence.ogg"
       }
     },
     {
-      "word": "barely",
-      "sentence": "I could barely hear the quiet music.",
+      "word": "achievement",
+      "sentence": "Winning the spelling bee was a big achievement.",
       "syllables": [
-        "bare",
-        "ly"
+        "a",
+        "chieve",
+        "ment"
       ],
       "audio": {
-        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/barely.ogg",
-        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/barely__sentence.ogg"
+        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/achievement.ogg",
+        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/achievement__sentence.ogg"
       }
     },
     {
-      "word": "squares",
-      "sentence": "The quilt was sewn from bright squares of cloth.",
+      "word": "squeezed",
+      "sentence": "She squeezed the orange for juice.",
       "syllables": [
-        "squares"
+        "squeezed"
       ],
       "audio": {
-        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/squares.ogg",
-        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/squares__sentence.ogg"
+        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/squeezed.ogg",
+        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/squeezed__sentence.ogg"
       }
     },
     {
-      "word": "unaware",
-      "sentence": "He was unaware that the bus had already left.",
+      "word": "delivery",
+      "sentence": "We are waiting for a package delivery.",
       "syllables": [
-        "un",
-        "aware"
+        "de",
+        "liv",
+        "er",
+        "y"
       ],
       "audio": {
-        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/unaware.ogg",
-        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/unaware__sentence.ogg"
+        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/delivery.ogg",
+        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/delivery__sentence.ogg"
       }
     },
     {
-      "word": "appeared",
-      "sentence": "A rainbow appeared after the rain.",
+      "word": "trolley",
+      "sentence": "We put our groceries in the trolley.",
       "syllables": [
-        "ap",
-        "peared"
+        "trol",
+        "ley"
       ],
       "audio": {
-        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/appeared.ogg",
-        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/appeared__sentence.ogg"
+        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/trolley.ogg",
+        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/trolley__sentence.ogg"
       }
     },
     {
-      "word": "gears",
-      "sentence": "The bike has gears to help you climb hills.",
+      "word": "ecology",
+      "sentence": "We learned about ecology in science class.",
       "syllables": [
-        "gears"
+        "e",
+        "col",
+        "o",
+        "gy"
       ],
       "audio": {
-        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/gears.ogg",
-        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/gears__sentence.ogg"
+        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/ecology.ogg",
+        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/ecology__sentence.ogg"
       }
     },
     {
-      "word": "earrings",
-      "sentence": "She wore silver earrings to the party.",
+      "word": "nieces",
+      "sentence": "My aunt has two nice nieces.",
       "syllables": [
-        "ear",
-        "rings"
+        "nie",
+        "ces"
       ],
       "audio": {
-        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/earrings.ogg",
-        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/earrings__sentence.ogg"
+        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/nieces.ogg",
+        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/nieces__sentence.ogg"
+      }
+    },
+    {
+      "word": "concealed",
+      "sentence": "The key was concealed under the mat.",
+      "syllables": [
+        "con",
+        "cealed"
+      ],
+      "audio": {
+        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/concealed.ogg",
+        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/concealed__sentence.ogg"
+      }
+    },
+    {
+      "word": "guarantee",
+      "sentence": "I can guarantee this toy works.",
+      "syllables": [
+        "guar",
+        "an",
+        "tee"
+      ],
+      "audio": {
+        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/guarantee.ogg",
+        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/guarantee__sentence.ogg"
+      }
+    },
+    {
+      "word": "believable",
+      "sentence": "Her story about the puppy was believable.",
+      "syllables": [
+        "be",
+        "liev",
+        "a",
+        "ble"
+      ],
+      "audio": {
+        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/believable.ogg",
+        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/believable__sentence.ogg"
+      }
+    },
+    {
+      "word": "succeeded",
+      "sentence": "He succeeded in climbing the tall tree.",
+      "syllables": [
+        "suc",
+        "ceed",
+        "ed"
+      ],
+      "audio": {
+        "word": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/succeeded.ogg",
+        "sentence": "https://xvnosesmkoahykndbzgy.supabase.co/storage/v1/object/public/spelling-audio/en/BM/succeeded__sentence.ogg"
       }
     }
   ]
