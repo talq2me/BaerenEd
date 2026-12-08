@@ -86,8 +86,6 @@
         "function score(withTyped){var body={p_profile:profile,p_language:job.lang,p_date:day(),p_missed:list,p_extra:job.next==='xtra'};if(withTyped)body.p_attempts=typed;return Baeren.rpc('af_score_spelling_jumble',body);}",
         "var scoring=typed.length?score(true).catch(function(){return score(false);}):score(false);",
         "scoring.then(function(){",
-        "if(job.next==='xtra')return;",
-        "return Baeren.rpc('af_enqueue_spelling_jumble_review',{p_profile:profile,p_language:job.lang,p_date:day()}).catch(function(err){console.warn(err);});",
         "}).then(function(){",
         "if(extraLeft)return;",
         "return Baeren.completeTask({title:job.title,section:job.section,stars:job.stars,correct:Number(correct)||0,incorrect:Number(incorrect)||0,questionsAnswered:(Number(correct)||0)+(Number(incorrect)||0)});",
