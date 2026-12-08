@@ -1,6 +1,7 @@
--- DEPRECATED for automatic use: scrapers now call af_upsert_edu_site_progress; completion no longer enqueues Grok.
--- Kept for manual/future webhook experiments. Vault edu_site_checker_webhook_bearer is the inbound scraper bearer.
--- Former call sites (af_update_task_completion / af_update_tasks_checklist_items) no longer invoke this.
+-- Kid finished checking off today's edu sites → one FamilyChecker webhook.
+-- Call site: af_confirm_edu_sites_all_done after the final "Are you sure?" confirm.
+-- Body: {"profile":"BM","date":"YYYY-MM-DD","kind":"edu_site_check","push_aura":true}
+-- Vault: edu_site_checker_webhook_bearer (token only, no "Bearer " prefix).
 
 CREATE OR REPLACE FUNCTION af_maybe_enqueue_edu_site_checker(p_profile text)
 RETURNS void
@@ -12,8 +13,7 @@ DECLARE
   v_profile text := upper(btrim(COALESCE(p_profile, '')));
   v_date date := (NOW() AT TIME ZONE 'America/Toronto')::date;
   v_day text;
-  v_progress jsonb;
-  v_task_count int;
+  v_checkoff jsonb;
   v_token text;
   v_body text;
   v_claimed int;
@@ -24,16 +24,11 @@ BEGIN
     RETURN;
   END IF;
 
-  v_progress := af_get_required_progress_today(v_profile);
-  IF NOT COALESCE((v_progress->>'all_done')::boolean, false) THEN
+  v_checkoff := af_get_edu_sites_checkoff(v_profile);
+  IF COALESCE((v_checkoff->>'total')::int, 0) < 1 THEN
     RETURN;
   END IF;
-
-  SELECT count(*)::int INTO v_task_count
-  FROM af_get_tasks_required(v_profile) AS t
-  WHERE NOT t.is_checklist OR COALESCE(t.berry_value, 0) > 0;
-
-  IF COALESCE(v_task_count, 0) < 1 THEN
+  IF NOT COALESCE((v_checkoff->>'all_checked')::boolean, false) THEN
     RETURN;
   END IF;
 
@@ -93,7 +88,8 @@ BEGIN
   v_body := jsonb_build_object(
     'profile', v_profile,
     'date', v_day,
-    'kind', 'edu_site_check'
+    'kind', 'edu_site_check',
+    'push_aura', true
   )::text;
 
   BEGIN
@@ -135,4 +131,4 @@ BEGIN
 END;
 $$;
 
-GRANT EXECUTE ON FUNCTION af_maybe_enqueue_edu_site_checker(text) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION af_maybe_enqueue_edu_site_checker(text) TO authenticated, service_role;

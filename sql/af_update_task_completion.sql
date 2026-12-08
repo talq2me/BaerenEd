@@ -47,8 +47,6 @@ DECLARE
   required_old_status text;
   required_db_stars int;
   earned_stars int := 0;
-  v_verify_kind text;
-  v_goal_note text;
 BEGIN
   normalized_section := COALESCE(NULLIF(trim(lower(p_section_id)), ''), 'optional');
 
@@ -59,29 +57,7 @@ BEGIN
       FROM user_data
       WHERE profile = p_profile;
 
-    IF COALESCE(required_old_status, 'incomplete') <> 'complete' THEN
-      SELECT NULLIF(btrim(COALESCE(wa.verify_kind, '')), '')
-        INTO v_verify_kind
-      FROM web_assignments wa
-      WHERE wa.profile = p_profile
-        AND wa.title = p_task_title
-        AND wa.section = 'required'
-        AND wa.enabled
-      LIMIT 1;
-
-      IF v_verify_kind IS NOT NULL THEN
-        IF NOT af_edu_site_goal_met_today(p_profile, p_task_title) THEN
-          SELECT g.note INTO v_goal_note
-          FROM edu_site_daily_goals g
-          WHERE g.profile = p_profile
-            AND g.goal_date = (NOW() AT TIME ZONE 'America/Toronto')::date
-            AND g.task_title = p_task_title;
-          RAISE EXCEPTION 'Edu site goal not met for %: %',
-            p_task_title,
-            COALESCE(v_goal_note, 'scraper has not verified today''s target yet');
-        END IF;
-      END IF;
-    END IF;
+    -- Edu-site checkoff is honor-system (scraper runs after af_confirm_edu_sites_all_done).
 
     PERFORM af_update_tasks_required(
       p_profile,
@@ -128,4 +104,4 @@ BEGIN
 END;
 $$;
 
-GRANT EXECUTE ON FUNCTION af_update_task_completion(text, text, text, int, int, int, int) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION af_update_task_completion(text, text, text, int, int, int, int) TO authenticated, service_role;

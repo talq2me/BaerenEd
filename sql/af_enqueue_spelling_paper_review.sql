@@ -128,4 +128,4 @@ BEGIN
 END;
 $$;
 
-GRANT EXECUTE ON FUNCTION af_enqueue_spelling_paper_review(text, text, date, int) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION af_enqueue_spelling_paper_review(text, text, date, int) TO authenticated, service_role;

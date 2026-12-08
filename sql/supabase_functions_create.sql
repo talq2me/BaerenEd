@@ -14,6 +14,7 @@
 DROP FUNCTION IF EXISTS af_catalog_as_config(text);
 DROP FUNCTION IF EXISTS af_confirm_edu_site_check_batch(text, jsonb, boolean);
 DROP FUNCTION IF EXISTS af_confirm_edu_site_check_item(text, text, boolean, boolean, text);
+DROP FUNCTION IF EXISTS af_confirm_edu_sites_all_done(text);
 DROP FUNCTION IF EXISTS af_daily_reset(text);
 DROP FUNCTION IF EXISTS af_delete_behavior_log(bigint);
 DROP FUNCTION IF EXISTS af_delete_image_upload_by_id(bigint);
@@ -31,6 +32,7 @@ DROP FUNCTION IF EXISTS af_get_battle_hub_counts(text);
 DROP FUNCTION IF EXISTS af_get_behavior_log(text, timestamp, timestamp);
 DROP FUNCTION IF EXISTS af_get_current_required_tasks(text);
 DROP FUNCTION IF EXISTS af_get_device_row(text);
+DROP FUNCTION IF EXISTS af_get_edu_sites_checkoff(text);
 DROP FUNCTION IF EXISTS af_get_image_upload_id(text, text);
 DROP FUNCTION IF EXISTS af_get_or_unlock_daily_prize(text);
 DROP FUNCTION IF EXISTS af_get_required_progress_today(text);
@@ -76,6 +78,7 @@ DROP FUNCTION IF EXISTS af_reward_time_use(TEXT);
 DROP FUNCTION IF EXISTS af_score_reading_audio(jsonb);
 DROP FUNCTION IF EXISTS af_score_spelling_jumble(text, text, date, text[], boolean, jsonb);
 DROP FUNCTION IF EXISTS af_score_spelling_photos(jsonb);
+DROP FUNCTION IF EXISTS af_set_edu_site_checkoff(text, text, boolean);
 DROP FUNCTION IF EXISTS af_set_spelling_xtra_words(text, text, date, text[]);
 DROP FUNCTION IF EXISTS af_story_read_assigned_today(text, date, int);
 DROP FUNCTION IF EXISTS af_update_behavior_log_time(bigint, timestamp);
@@ -95,7 +98,7 @@ DROP FUNCTION IF EXISTS af_update_tasks_photo_chores(text, text);
 DROP FUNCTION IF EXISTS af_update_tasks_practice(text, text, int, int, int, int, int);
 DROP FUNCTION IF EXISTS af_update_tasks_required(text, text, text, int, int, int);
 DROP FUNCTION IF EXISTS af_upsert_device(text, text, text, text, text, text, text, boolean);
-DROP FUNCTION IF EXISTS af_upsert_edu_site_progress(text, text, jsonb, text, jsonb, text, text);
+DROP FUNCTION IF EXISTS af_upsert_edu_site_progress(text, jsonb, text, jsonb, text, text);
 DROP FUNCTION IF EXISTS af_upsert_image_upload(text, text, text);
 DROP FUNCTION IF EXISTS af_upsert_settings_row(text, text, boolean, boolean, integer);
 DROP FUNCTION IF EXISTS af_upsert_user_data_columns(text, jsonb);
@@ -4172,6 +4175,150 @@ GRANT EXECUTE ON FUNCTION af_list_edu_site_check_tasks(text, date) TO anon, auth
 
 
 -- -----------------------------------------------------------------------------
+-- FILE: af_get_edu_sites_checkoff.sql
+-- -----------------------------------------------------------------------------
+-- Kid edu-sites checkoff dialog.
+-- Lists every visible-today assignment with verify_kind, plus done state and webhook status.
+-- Call: {"p_profile":"BM"}
+
+CREATE OR REPLACE FUNCTION af_get_edu_sites_checkoff(p_profile text)
+RETURNS jsonb
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_profile text := upper(btrim(COALESCE(p_profile, '')));
+  v_date date := (NOW() AT TIME ZONE 'America/Toronto')::date;
+  v_sites jsonb;
+  v_total int;
+  v_done int;
+  v_webhook_sent boolean := false;
+  v_webhook_count int := 0;
+  v_run_status text := NULL;
+BEGIN
+  IF v_profile NOT IN ('AM', 'BM', 'TE') THEN
+    RAISE EXCEPTION 'Invalid profile: %', p_profile;
+  END IF;
+
+  SELECT COALESCE(
+    jsonb_agg(
+      jsonb_build_object(
+        'title', t.task_name,
+        'is_checklist', t.is_checklist,
+        'section', CASE WHEN t.is_checklist THEN 'checklist' ELSE 'required' END,
+        'verify_kind', wa.verify_kind,
+        'done', lower(t.completion_status) IN ('complete', 'done'),
+        'berry_value', COALESCE(t.berry_value, 0)
+      )
+      ORDER BY t.is_checklist, t.task_name
+    ),
+    '[]'::jsonb
+  )
+  INTO v_sites
+  FROM af_get_tasks_required(v_profile) AS t
+  INNER JOIN web_assignments wa
+    ON wa.profile = v_profile
+   AND wa.title = t.task_name
+   AND wa.section = CASE WHEN t.is_checklist THEN 'checklist' ELSE 'required' END
+   AND wa.enabled
+   AND btrim(COALESCE(wa.verify_kind, '')) <> '';
+
+  v_total := jsonb_array_length(v_sites);
+  SELECT count(*)::int INTO v_done
+  FROM jsonb_array_elements(v_sites) s
+  WHERE COALESCE((s.value->>'done')::boolean, false);
+
+  SELECT r.webhook_sent, COALESCE(r.webhook_send_count, 0), r.status
+    INTO v_webhook_sent, v_webhook_count, v_run_status
+  FROM edu_site_checker_runs r
+  WHERE r.profile = v_profile
+    AND r.check_date = v_date;
+
+  RETURN jsonb_build_object(
+    'profile', v_profile,
+    'date', to_char(v_date, 'YYYY-MM-DD'),
+    'sites', v_sites,
+    'total', v_total,
+    'done_count', COALESCE(v_done, 0),
+    'all_checked', v_total > 0 AND COALESCE(v_done, 0) = v_total,
+    'webhook_sent', COALESCE(v_webhook_sent, false),
+    'webhook_send_count', COALESCE(v_webhook_count, 0),
+    'run_status', v_run_status,
+    'can_confirm', v_total > 0
+      AND COALESCE(v_done, 0) = v_total
+      AND COALESCE(v_webhook_count, 0) < 2
+      AND COALESCE(v_run_status, '') IS DISTINCT FROM 'complete'
+  );
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION af_get_edu_sites_checkoff(text) TO authenticated, service_role;
+
+
+-- -----------------------------------------------------------------------------
+-- FILE: af_set_edu_site_checkoff.sql
+-- -----------------------------------------------------------------------------
+-- Toggle one edu-site checkoff row (required or checklist) without the old scraper goal gate.
+-- Call: {"p_profile":"BM","p_title":"Rallye","p_done":true}
+
+CREATE OR REPLACE FUNCTION af_set_edu_site_checkoff(
+  p_profile text,
+  p_title text,
+  p_done boolean
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_profile text := upper(btrim(COALESCE(p_profile, '')));
+  v_title text := btrim(COALESCE(p_title, ''));
+  v_is_checklist boolean;
+  v_section text;
+BEGIN
+  IF v_profile NOT IN ('AM', 'BM', 'TE') THEN
+    RAISE EXCEPTION 'Invalid profile: %', p_profile;
+  END IF;
+  IF v_title = '' THEN
+    RAISE EXCEPTION 'Missing title';
+  END IF;
+
+  SELECT t.is_checklist,
+         CASE WHEN t.is_checklist THEN 'checklist' ELSE 'required' END
+    INTO v_is_checklist, v_section
+  FROM af_get_tasks_required(v_profile) AS t
+  INNER JOIN web_assignments wa
+    ON wa.profile = v_profile
+   AND wa.title = t.task_name
+   AND wa.section = CASE WHEN t.is_checklist THEN 'checklist' ELSE 'required' END
+   AND wa.enabled
+   AND btrim(COALESCE(wa.verify_kind, '')) <> ''
+  WHERE t.task_name = v_title
+  LIMIT 1;
+
+  IF v_section IS NULL THEN
+    RAISE EXCEPTION 'Not an edu site for today: %', v_title;
+  END IF;
+
+  IF v_is_checklist THEN
+    PERFORM af_update_tasks_checklist_items(v_profile, v_title, COALESCE(p_done, false));
+  ELSIF COALESCE(p_done, false) THEN
+    PERFORM af_update_task_completion(v_profile, v_title, 'required', NULL, NULL, NULL, NULL);
+  ELSE
+    PERFORM af_update_tasks_required(v_profile, v_title, 'incomplete', NULL, NULL, NULL);
+  END IF;
+
+  RETURN af_get_edu_sites_checkoff(v_profile);
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION af_set_edu_site_checkoff(text, text, boolean) TO authenticated, service_role;
+
+
+-- -----------------------------------------------------------------------------
 -- FILE: af_confirm_edu_site_check_item.sql
 -- -----------------------------------------------------------------------------
 -- Call site: EduSiteChecker automation after checking a site.
@@ -4384,9 +4531,10 @@ GRANT EXECUTE ON FUNCTION af_confirm_edu_site_check_batch(text, jsonb, boolean) 
 -- -----------------------------------------------------------------------------
 -- FILE: af_maybe_enqueue_edu_site_checker.sql
 -- -----------------------------------------------------------------------------
--- DEPRECATED for automatic use: scrapers now call af_upsert_edu_site_progress; completion no longer enqueues Grok.
--- Kept for manual/future webhook experiments. Vault edu_site_checker_webhook_bearer is the inbound scraper bearer.
--- Former call sites (af_update_task_completion / af_update_tasks_checklist_items) no longer invoke this.
+-- Kid finished checking off today's edu sites → one FamilyChecker webhook.
+-- Call site: af_confirm_edu_sites_all_done after the final "Are you sure?" confirm.
+-- Body: {"profile":"BM","date":"YYYY-MM-DD","kind":"edu_site_check","push_aura":true}
+-- Vault: edu_site_checker_webhook_bearer (token only, no "Bearer " prefix).
 
 CREATE OR REPLACE FUNCTION af_maybe_enqueue_edu_site_checker(p_profile text)
 RETURNS void
@@ -4398,8 +4546,7 @@ DECLARE
   v_profile text := upper(btrim(COALESCE(p_profile, '')));
   v_date date := (NOW() AT TIME ZONE 'America/Toronto')::date;
   v_day text;
-  v_progress jsonb;
-  v_task_count int;
+  v_checkoff jsonb;
   v_token text;
   v_body text;
   v_claimed int;
@@ -4410,16 +4557,11 @@ BEGIN
     RETURN;
   END IF;
 
-  v_progress := af_get_required_progress_today(v_profile);
-  IF NOT COALESCE((v_progress->>'all_done')::boolean, false) THEN
+  v_checkoff := af_get_edu_sites_checkoff(v_profile);
+  IF COALESCE((v_checkoff->>'total')::int, 0) < 1 THEN
     RETURN;
   END IF;
-
-  SELECT count(*)::int INTO v_task_count
-  FROM af_get_tasks_required(v_profile) AS t
-  WHERE NOT t.is_checklist OR COALESCE(t.berry_value, 0) > 0;
-
-  IF COALESCE(v_task_count, 0) < 1 THEN
+  IF NOT COALESCE((v_checkoff->>'all_checked')::boolean, false) THEN
     RETURN;
   END IF;
 
@@ -4479,7 +4621,8 @@ BEGIN
   v_body := jsonb_build_object(
     'profile', v_profile,
     'date', v_day,
-    'kind', 'edu_site_check'
+    'kind', 'edu_site_check',
+    'push_aura', true
   )::text;
 
   BEGIN
@@ -4521,7 +4664,67 @@ BEGIN
 END;
 $$;
 
-GRANT EXECUTE ON FUNCTION af_maybe_enqueue_edu_site_checker(text) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION af_maybe_enqueue_edu_site_checker(text) TO authenticated, service_role;
+
+
+-- -----------------------------------------------------------------------------
+-- FILE: af_confirm_edu_sites_all_done.sql
+-- -----------------------------------------------------------------------------
+-- Final kid confirm after all edu sites are checked off.
+-- Shows "Are you sure…?" in the app, then calls this once.
+-- Enqueues one FamilyChecker edu_site_check webhook for that profile.
+-- Returns the checkoff snapshot plus enqueued true/false.
+
+CREATE OR REPLACE FUNCTION af_confirm_edu_sites_all_done(p_profile text)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, extensions
+AS $$
+DECLARE
+  v_profile text := upper(btrim(COALESCE(p_profile, '')));
+  v_before jsonb;
+  v_after_count int;
+  v_before_count int;
+BEGIN
+  IF v_profile NOT IN ('AM', 'BM', 'TE') THEN
+    RAISE EXCEPTION 'Invalid profile: %', p_profile;
+  END IF;
+
+  v_before := af_get_edu_sites_checkoff(v_profile);
+
+  IF COALESCE((v_before->>'total')::int, 0) < 1 THEN
+    RAISE EXCEPTION 'No edu sites are scheduled today';
+  END IF;
+
+  IF NOT COALESCE((v_before->>'all_checked')::boolean, false) THEN
+    RAISE EXCEPTION 'Check off every edu site before confirming';
+  END IF;
+
+  IF COALESCE((v_before->>'webhook_send_count')::int, 0) >= 2 THEN
+    RAISE EXCEPTION 'Edu site check was already sent twice today';
+  END IF;
+
+  IF COALESCE(v_before->>'run_status', '') = 'complete' THEN
+    RETURN v_before || jsonb_build_object('enqueued', false, 'already_complete', true);
+  END IF;
+
+  v_before_count := COALESCE((v_before->>'webhook_send_count')::int, 0);
+  PERFORM af_maybe_enqueue_edu_site_checker(v_profile);
+
+  SELECT COALESCE(webhook_send_count, 0) INTO v_after_count
+  FROM edu_site_checker_runs
+  WHERE profile = v_profile
+    AND check_date = (NOW() AT TIME ZONE 'America/Toronto')::date;
+
+  RETURN af_get_edu_sites_checkoff(v_profile)
+    || jsonb_build_object(
+      'enqueued', COALESCE(v_after_count, 0) > v_before_count
+    );
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION af_confirm_edu_sites_all_done(text) TO authenticated, service_role;
 
 
 -- -----------------------------------------------------------------------------
@@ -4809,7 +5012,7 @@ BEGIN
 END;
 $$;
 
-GRANT EXECUTE ON FUNCTION af_enqueue_spelling_ocr_review(text, text, date, int) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION af_enqueue_spelling_ocr_review(text, text, date, int) TO authenticated, service_role;
 
 
 -- -----------------------------------------------------------------------------
@@ -4945,7 +5148,7 @@ BEGIN
 END;
 $$;
 
-GRANT EXECUTE ON FUNCTION af_enqueue_spelling_paper_review(text, text, date, int) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION af_enqueue_spelling_paper_review(text, text, date, int) TO authenticated, service_role;
 
 
 -- -----------------------------------------------------------------------------
@@ -6294,7 +6497,7 @@ BEGIN
 END;
 $$;
 
-GRANT EXECUTE ON FUNCTION af_enqueue_spelling_xtra_review(text, text, date, int) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION af_enqueue_spelling_xtra_review(text, text, date, int) TO authenticated, service_role;
 
 
 -- -----------------------------------------------------------------------------
@@ -6688,8 +6891,6 @@ DECLARE
   required_old_status text;
   required_db_stars int;
   earned_stars int := 0;
-  v_verify_kind text;
-  v_goal_note text;
 BEGIN
   normalized_section := COALESCE(NULLIF(trim(lower(p_section_id)), ''), 'optional');
 
@@ -6700,29 +6901,7 @@ BEGIN
       FROM user_data
       WHERE profile = p_profile;
 
-    IF COALESCE(required_old_status, 'incomplete') <> 'complete' THEN
-      SELECT NULLIF(btrim(COALESCE(wa.verify_kind, '')), '')
-        INTO v_verify_kind
-      FROM web_assignments wa
-      WHERE wa.profile = p_profile
-        AND wa.title = p_task_title
-        AND wa.section = 'required'
-        AND wa.enabled
-      LIMIT 1;
-
-      IF v_verify_kind IS NOT NULL THEN
-        IF NOT af_edu_site_goal_met_today(p_profile, p_task_title) THEN
-          SELECT g.note INTO v_goal_note
-          FROM edu_site_daily_goals g
-          WHERE g.profile = p_profile
-            AND g.goal_date = (NOW() AT TIME ZONE 'America/Toronto')::date
-            AND g.task_title = p_task_title;
-          RAISE EXCEPTION 'Edu site goal not met for %: %',
-            p_task_title,
-            COALESCE(v_goal_note, 'scraper has not verified today''s target yet');
-        END IF;
-      END IF;
-    END IF;
+    -- Edu-site checkoff is honor-system (scraper runs after af_confirm_edu_sites_all_done).
 
     PERFORM af_update_tasks_required(
       p_profile,
@@ -6769,7 +6948,7 @@ BEGIN
 END;
 $$;
 
-GRANT EXECUTE ON FUNCTION af_update_task_completion(text, text, text, int, int, int, int) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION af_update_task_completion(text, text, text, int, int, int, int) TO authenticated, service_role;
 
 
 -- -----------------------------------------------------------------------------
@@ -6802,36 +6981,13 @@ DECLARE
   item_stars int;
   add_berries int := 0;
   add_mins int := 0;
-  v_verify_kind text;
-  v_goal_note text;
 BEGIN
   SELECT COALESCE(checklist_items, '{}'::jsonb) INTO cur FROM user_data WHERE profile = p_profile;
   existing := cur->p_item_label;
   old_done := COALESCE((existing->>'done')::boolean, false);
 
-  IF p_done AND NOT old_done THEN
-    SELECT NULLIF(btrim(COALESCE(wa.verify_kind, '')), '')
-      INTO v_verify_kind
-    FROM web_assignments wa
-    WHERE wa.profile = p_profile
-      AND wa.title = p_item_label
-      AND wa.section = 'checklist'
-      AND wa.enabled
-    LIMIT 1;
-
-    IF v_verify_kind IS NOT NULL THEN
-      IF NOT af_edu_site_goal_met_today(p_profile, p_item_label) THEN
-        SELECT g.note INTO v_goal_note
-        FROM edu_site_daily_goals g
-        WHERE g.profile = p_profile
-          AND g.goal_date = (NOW() AT TIME ZONE 'America/Toronto')::date
-          AND g.task_title = p_item_label;
-        RAISE EXCEPTION 'Edu site goal not met for %: %',
-          p_item_label,
-          COALESCE(v_goal_note, 'scraper has not verified today''s target yet');
-      END IF;
-    END IF;
-  END IF;
+  -- Edu-site checkoff is honor-system: kids may mark done before the scraper runs.
+  -- Final confirm calls af_confirm_edu_sites_all_done → FamilyChecker scrape.
 
   new_item := COALESCE(existing, '{}'::jsonb) || jsonb_build_object('done', p_done);
 
@@ -6858,7 +7014,7 @@ BEGIN
 END;
 $$;
 
-GRANT EXECUTE ON FUNCTION af_update_tasks_checklist_items(text, text, boolean) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION af_update_tasks_checklist_items(text, text, boolean) TO authenticated, service_role;
 
 
 -- -----------------------------------------------------------------------------

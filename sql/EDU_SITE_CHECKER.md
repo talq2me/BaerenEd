@@ -1,10 +1,18 @@
 # Edu site progress + daily goals
 
-Scrapers post cumulative (or daily) snapshots. The DB evaluates today’s goals from `web_assignments.verify_kind` / `verify_params`. Kids can mark an edu-site task complete only when that day’s goal is already met (or a parent force-verifies).
+## Kid checkoff → one FamilyChecker scrape
 
-The old all-done → Grok webhook scrape path is **disabled**.
+1. Kids open **Edu Sites** from the web hub ([`index.html`](../index.html) → Edu Sites, or [`eduSites.html`](../eduSites.html)).
+2. They check off each site as they finish (progress saves; close/reopen anytime).
+3. When all are checked, **All done** → “Are you sure you completed all sites' work?”
+4. Yes calls `af_confirm_edu_sites_all_done` → one webhook:
+   `{"profile","date","kind":"edu_site_check","push_aura":true}`
+5. FamilyChecker scrapes that profile into `af_upsert_edu_site_progress`.
+6. Keep Vault **`edu_site_checker_webhook_bearer`** for that outbound ping.
 
-The scraper signs in with its own Supabase Auth account and sends that account's access token. The function only accepts a signed-in user whose email matches Vault secret **`edu_site_scraper_email`**.
+**Aura spelling:** the payload sets `push_aura: true`. FamilyChecker must treat that as “also run the Aura board push (B(d))” for this profile’s spelling results. Without that RUNBOOK tweak, the scrape still updates Supabase but will not push the frame.
+
+Scrapers still post snapshots via Auth (`edu_site_scraper_email`). Goals are evaluated from `verify_kind` / `verify_params` after the scrape (parent report / force-verify still work).
 
 ## One-time setup
 
@@ -12,8 +20,8 @@ The scraper signs in with its own Supabase Auth account and sends that account's
 2. In SQL Editor, store that email in Vault (name `edu_site_scraper_email`, value = the email). Example:
    `select vault.create_secret('<scraper email>', 'edu_site_scraper_email');`
 3. Run [`edu_site_progress_setup.sql`](edu_site_progress_setup.sql) (tables).
-4. Deploy RPCs (`regen_deploy_all_functions.ps1` → `supabase_functions_create.sql`, or `deploy_edu_site_progress.ps1`).
-5. The old Vault secret `edu_site_checker_webhook_bearer` / `EduSiteChecker Bot Webhook` is no longer used by this function and can be deleted once nothing else needs it.
+4. Deploy RPCs: paste [`deploy_edu_sites_checkoff.sql`](deploy_edu_sites_checkoff.sql) (or full `supabase_functions_create.sql`).
+5. Ensure Vault **`edu_site_checker_webhook_bearer`** is the Cursor automation token.
 
 ## Scraper call
 
@@ -77,40 +85,18 @@ af_upsert_edu_site_progress(
 ## Goals on assignments
 
 | Field | Role |
-|-------|------|
-| `verify_kind` | `rallye_lecture`, `motoufo`, `anton`, `northstar_math`, … |
-| `verify_params` | e.g. `{"metric":"books","target":2,"value_mode":"cumulative"}` |
-| `display_days` | Day visibility (same as other tasks) |
+|---|---|
+| `verify_kind` | Site family (`rallye_lecture`, `motoufo`, `anton`, `northstar_math`, …) |
+| `verify_params` | Goal numbers / mode for that assignment |
 
-Aliases still work: `min_books`, `min_feathers`, `min_sessions`, `max_incomplete`.
+Kid checkoff no longer waits for `goal_met`. Scrape results still drive parent verification views and `edu_site_daily_goals`.
 
-Optional `compare`: `gte` (default, need at least target) or `lte` (need at most target).
+## Deploy helper
 
-**Anton:** goal is zero incomplete exercises. Defaults are `metric=incomplete`, `target=0`, `value_mode=daily`, `compare=lte`. Scraper posts e.g.:
+Paste [`deploy_edu_sites_checkoff.sql`](deploy_edu_sites_checkoff.sql) to install:
 
-```json
-{
-  "p_site_kind": "anton",
-  "p_raw": {
-    "student": "BM",
-    "scraped_at": "2026-11-21T16:32:21.207Z",
-    "incomplete": 0
-  }
-}
-```
-
-(`incomplete_exercises` is also accepted.) Met when `incomplete <= 0`.
-
-Goals are **daily only** (America/Toronto calendar day). Cumulative sites need a prior-day snapshot before `*_today` can be computed.
-
-## Kid Complete
-
-`af_update_task_completion` / `af_update_tasks_checklist_items` reject complete/done for rows with `verify_kind` unless `edu_site_daily_goals.goal_met` or `parent_override` for today.
-
-## Parent override
-
-Task Manager → **Force verify** → `af_parent_override_edu_site_goal(p_profile, p_task_title, p_is_checklist)`.
-
-## Run ledger
-
-`edu_site_checker_runs.status = complete` when every visible-today `verify_kind` task has `goal_met` (via `af_maybe_complete_edu_site_checker_run`). No outbound webhook yet.
+- `af_get_edu_sites_checkoff`
+- `af_set_edu_site_checkoff`
+- `af_confirm_edu_sites_all_done`
+- updated `af_maybe_enqueue_edu_site_checker`
+- honor-system updates in checklist / task completion RPCs

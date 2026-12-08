@@ -104,11 +104,17 @@ $files = @(
 
   "af_list_edu_site_check_tasks.sql",
 
+  "af_get_edu_sites_checkoff.sql",
+
+  "af_set_edu_site_checkoff.sql",
+
   "af_confirm_edu_site_check_item.sql",
 
   "af_confirm_edu_site_check_batch.sql",
 
   "af_maybe_enqueue_edu_site_checker.sql",
+
+  "af_confirm_edu_sites_all_done.sql",
 
   "af_web_edu_site_verification.sql",
 

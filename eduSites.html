@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Edu Sites</title>
+  <link rel="stylesheet" href="baeren.css" />
+  <style>
+    body { max-width: 32rem; margin: 1.5rem auto; padding: 0 1rem; font-family: Georgia, serif; }
+    h1 { font-size: 1.6rem; margin-bottom: 0.35rem; }
+    .hint { color: #444; margin-bottom: 1rem; }
+    .site { display: flex; gap: 0.6rem; align-items: center; padding: 0.45rem 0; border-bottom: 1px solid #ddd; }
+    .site input { width: 1.2rem; height: 1.2rem; }
+    .actions { display: flex; gap: 0.75rem; margin-top: 1.25rem; flex-wrap: wrap; }
+    button { font: inherit; padding: 0.55rem 0.9rem; cursor: pointer; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .status { margin-top: 0.75rem; min-height: 1.4em; }
+  </style>
+</head>
+<body>
+  <h1>Edu Sites</h1>
+  <p class="hint" id="hint">Check each site when you finish it. You can close and come back later.</p>
+  <div id="list"></div>
+  <div class="actions">
+    <button type="button" id="closeBtn">Close</button>
+    <button type="button" id="doneBtn" disabled>All done</button>
+  </div>
+  <p class="status" id="status"></p>
+  <script src="baeren.js"></script>
+  <script>
+    (function () {
+      const list = document.getElementById("list");
+      const doneBtn = document.getElementById("doneBtn");
+      const status = document.getElementById("status");
+      const hint = document.getElementById("hint");
+
+      function profile() {
+        return Baeren.cfg().profile;
+      }
+
+      function setStatus(msg) {
+        status.textContent = msg || "";
+      }
+
+      function render(payload) {
+        list.innerHTML = "";
+        const sites = (payload && payload.sites) || [];
+        if (!sites.length) {
+          hint.textContent = "No edu sites are scheduled today.";
+          doneBtn.disabled = true;
+          return;
+        }
+        if (payload.webhook_sent) {
+          hint.textContent = "Already sent for checking today. You can still update checkmarks.";
+        } else {
+          hint.textContent = "Check each site when you finish it. Close anytime and come back. When all are checked, tap All done.";
+        }
+        sites.forEach(function (site) {
+          const row = document.createElement("label");
+          row.className = "site";
+          const box = document.createElement("input");
+          box.type = "checkbox";
+          box.checked = !!site.done;
+          const name = document.createElement("span");
+          name.textContent = site.title;
+          box.addEventListener("change", function () {
+            box.disabled = true;
+            setStatus("Saving…");
+            Baeren.rpc("af_set_edu_site_checkoff", {
+              p_profile: profile(),
+              p_title: site.title,
+              p_done: box.checked
+            }).then(function (next) {
+              box.disabled = false;
+              setStatus("");
+              render(next || {});
+            }).catch(function (err) {
+              box.checked = !box.checked;
+              box.disabled = false;
+              setStatus(err.message || String(err));
+            });
+          });
+          row.appendChild(box);
+          row.appendChild(name);
+          list.appendChild(row);
+        });
+        doneBtn.disabled = !payload.can_confirm;
+      }
+
+      document.getElementById("closeBtn").addEventListener("click", function () {
+        if (window.history.length > 1) window.history.back();
+        else location.href = "map.html";
+      });
+
+      doneBtn.addEventListener("click", function () {
+        if (!window.confirm("Are you sure you completed all sites' work?")) return;
+        doneBtn.disabled = true;
+        setStatus("Sending…");
+        Baeren.rpc("af_confirm_edu_sites_all_done", { p_profile: profile() })
+          .then(function (res) {
+            setStatus(res && res.enqueued ? "Sent for checking!" : "Already submitted today.");
+            render(res || {});
+          })
+          .catch(function (err) {
+            doneBtn.disabled = false;
+            setStatus(err.message || String(err));
+          });
+      });
+
+      if (!Baeren.isSignedIn()) {
+        setStatus("Sign in on the setup page first.");
+        return;
+      }
+      setStatus("Loading…");
+      Baeren.rpc("af_get_edu_sites_checkoff", { p_profile: profile() })
+        .then(function (payload) {
+          setStatus("");
+          render(payload || {});
+        })
+        .catch(function (err) {
+          setStatus(err.message || String(err));
+        });
+    })();
+  </script>
+</body>
+</html>
