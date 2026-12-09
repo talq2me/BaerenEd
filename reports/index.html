@@ -270,6 +270,43 @@
             background: #45a049;
         }
 
+        .save-config.secondary {
+            background: #eef2f6;
+            color: #4a6a8a;
+            border: 1px solid #c5d0dc;
+            margin-top: 8px;
+        }
+
+        .save-config.secondary:active {
+            background: #e2e8f0;
+        }
+
+        .auth-status {
+            margin: 0 0 8px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-size: 0.82em;
+            line-height: 1.35;
+        }
+
+        .auth-status.ok {
+            background: #e8f5e9;
+            color: #1b5e20;
+        }
+
+        .auth-status.need {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .config-label {
+            display: block;
+            color: #666;
+            font-size: 0.78em;
+            font-weight: 600;
+            margin: 4px 0 4px;
+        }
+
         .config-report-link {
             display: block;
             width: 100%;
@@ -900,16 +937,25 @@
 
         <div class="config-section" id="configSection">
             <button type="button" class="config-toggle" onclick="toggleConfig()" aria-expanded="false">
-                <span>Configuration</span>
+                <span id="configToggleLabel">Configuration</span>
                 <span class="chevron">›</span>
             </button>
             <div class="config-body">
-                <input type="text" id="supabaseUrl" class="config-input" placeholder="Supabase URL" autocomplete="off" autocapitalize="off" spellcheck="false">
+                <p id="authStatus" class="auth-status need" role="status">Checking sign-in…</p>
+                <label class="config-label" for="supabaseUrl">Supabase URL</label>
+                <input type="text" id="supabaseUrl" class="config-input" placeholder="https://xxxxx.supabase.co" autocomplete="off" autocapitalize="off" spellcheck="false">
+                <label class="config-label" for="supabaseKey">Supabase API key (anon/public)</label>
                 <input type="text" id="supabaseKey" class="config-input" placeholder="Supabase API Key" autocomplete="off" autocapitalize="off" spellcheck="false">
-                <input type="password" id="scheduleWriteKey" class="config-input" placeholder="Schedule editor write key (optional)" autocomplete="off">
-                <button class="save-config" onclick="saveConfig()">Save Configuration</button>
+                <label class="config-label" for="authEmail">Sign-in email</label>
+                <input type="email" id="authEmail" class="config-input" placeholder="parent@example.com" autocomplete="username" autocapitalize="off" spellcheck="false">
+                <label class="config-label" for="authPassword">Sign-in password</label>
+                <input type="password" id="authPassword" class="config-input" placeholder="Supabase Auth password" autocomplete="current-password">
+                <label class="config-label" for="scheduleWriteKey">Schedule editor write key (optional)</label>
+                <input type="password" id="scheduleWriteKey" class="config-input" placeholder="Matches Vault schedule_editor_write_key" autocomplete="off">
+                <button type="button" class="save-config" id="saveConfigBtn" onclick="saveConfig()">Save &amp; Sign In</button>
+                <button type="button" class="save-config secondary" id="signOutBtn" onclick="signOutConfig()" hidden>Sign Out</button>
                 <a href="daily_progress_report.html?kid=TE" class="config-report-link">TE Progress Report</a>
-                <p class="info-text">Saved in this browser only. Write key must match <code>schedule_editor_write_key</code> in Supabase Vault.</p>
+                <p class="info-text">Saved in this browser only. After the DB required login on all tables, parent reports need a signed-in Supabase Auth user (same email/password as the battle hub Parent setup).</p>
             </div>
         </div>
     </div>
@@ -940,20 +986,54 @@
 
     <script src="spelling_ocr_counts.js"></script>
     <script>
+        function openConfigSection() {
+            const section = document.getElementById('configSection');
+            section.classList.add('open');
+            section.querySelector('.config-toggle').setAttribute('aria-expanded', 'true');
+        }
+
+        function updateAuthStatus() {
+            const status = document.getElementById('authStatus');
+            const signOutBtn = document.getElementById('signOutBtn');
+            const saveBtn = document.getElementById('saveConfigBtn');
+            const signedIn = Baeren.isSignedIn();
+            const hasDb = Baeren.hasDb();
+            const toggleLabel = document.getElementById('configToggleLabel');
+            signOutBtn.hidden = !signedIn;
+            if (!hasDb) {
+                status.className = 'auth-status need';
+                status.textContent = 'Enter Supabase URL and API key, then sign in with your Auth email and password.';
+                saveBtn.textContent = 'Save & Sign In';
+                if (toggleLabel) toggleLabel.textContent = 'Configuration · setup needed';
+                return false;
+            }
+            if (!signedIn) {
+                status.className = 'auth-status need';
+                status.textContent = 'Not signed in. Enter your Supabase Auth email and password, then Save & Sign In. The API key alone is no longer enough.';
+                saveBtn.textContent = 'Save & Sign In';
+                if (toggleLabel) toggleLabel.textContent = 'Configuration · sign in needed';
+                return false;
+            }
+            status.className = 'auth-status ok';
+            status.textContent = 'Signed in. Parent reports will use your session for database calls.';
+            saveBtn.textContent = 'Save Configuration';
+            if (toggleLabel) toggleLabel.textContent = 'Configuration · signed in';
+            return true;
+        }
+
         function loadConfig() {
             const url = localStorage.getItem('supabaseUrl');
             const key = localStorage.getItem('supabaseKey');
             const writeKey = localStorage.getItem('scheduleWriteKey');
+            const email = localStorage.getItem('baerenAuthEmail');
             if (url) document.getElementById('supabaseUrl').value = url;
             if (key) document.getElementById('supabaseKey').value = key;
             if (writeKey) document.getElementById('scheduleWriteKey').value = writeKey;
+            if (email) document.getElementById('authEmail').value = email;
 
-            // Auto-open config if credentials are missing
-            if (!url || !key) {
-                const section = document.getElementById('configSection');
-                section.classList.add('open');
-                section.querySelector('.config-toggle').setAttribute('aria-expanded', 'true');
-            }
+            const ready = updateAuthStatus();
+            // Auto-open config if credentials or sign-in are missing
+            if (!ready) openConfigSection();
         }
 
         function toggleSection(sectionId) {
@@ -970,25 +1050,70 @@
             toggleSection('configSection');
         }
 
-        function saveConfig() {
-            const url = document.getElementById('supabaseUrl').value.trim();
+        function signOutConfig() {
+            Baeren.signOut();
+            document.getElementById('authPassword').value = '';
+            updateAuthStatus();
+            openConfigSection();
+            updateHealthStatus('unknown', []);
+            const statusElement = document.getElementById('healthStatus');
+            statusElement.querySelector('.health-status-title').textContent = 'Unknown';
+            statusElement.querySelector('.health-status-time').textContent = 'Sign in required';
+        }
+
+        async function saveConfig() {
+            const url = document.getElementById('supabaseUrl').value.trim().replace(/\/$/, '');
             const key = document.getElementById('supabaseKey').value.trim();
             const writeKey = document.getElementById('scheduleWriteKey').value.trim();
+            const email = document.getElementById('authEmail').value.trim();
+            const password = document.getElementById('authPassword').value;
+            const status = document.getElementById('authStatus');
+            const saveBtn = document.getElementById('saveConfigBtn');
 
-            if (url && key) {
-                localStorage.setItem('supabaseUrl', url);
-                localStorage.setItem('supabaseKey', key);
-                if (writeKey) {
-                    localStorage.setItem('scheduleWriteKey', writeKey);
-                } else {
-                    localStorage.removeItem('scheduleWriteKey');
-                }
-                alert('Configuration saved!');
-                loadHealthStatus();
-                loadKidSummaries();
-            } else {
+            if (!url || !key) {
                 alert('Please enter both Supabase URL and API Key');
+                return;
             }
+
+            localStorage.setItem('supabaseUrl', url);
+            localStorage.setItem('supabaseKey', key);
+            if (email) localStorage.setItem('baerenAuthEmail', email);
+            if (writeKey) {
+                localStorage.setItem('scheduleWriteKey', writeKey);
+            } else {
+                localStorage.removeItem('scheduleWriteKey');
+            }
+
+            if (!Baeren.isSignedIn() && (!email || !password)) {
+                updateAuthStatus();
+                alert('Sign-in email and password are required. The database no longer allows the API key alone.');
+                return;
+            }
+
+            if (email && password) {
+                saveBtn.disabled = true;
+                status.className = 'auth-status need';
+                status.textContent = 'Signing in…';
+                try {
+                    await Baeren.signIn(email, password);
+                    document.getElementById('authPassword').value = '';
+                    updateAuthStatus();
+                    await loadHealthStatus();
+                    await loadKidSummaries();
+                } catch (err) {
+                    status.className = 'auth-status need';
+                    status.textContent = 'Saved URL/key, but sign-in failed: ' + (err && err.message ? err.message : err);
+                    openConfigSection();
+                } finally {
+                    saveBtn.disabled = false;
+                }
+                return;
+            }
+
+            updateAuthStatus();
+            await loadHealthStatus();
+            await loadKidSummaries();
+            alert('Configuration saved!');
         }
 
         async function loadHealthStatus() {
@@ -1003,6 +1128,14 @@
                 return;
             }
 
+            if (!Baeren.isSignedIn()) {
+                updateHealthStatus('unknown', []);
+                const statusElement = document.getElementById('healthStatus');
+                statusElement.querySelector('.health-status-title').textContent = 'Unknown';
+                statusElement.querySelector('.health-status-time').textContent = 'Sign in required';
+                return;
+            }
+
             try {
                 const response = await fetch(`${url}/rest/v1/devices?select=device_id,device_name,active_profile,baerenlock_health_status,baerenlock_health_issues,baerenlock_last_health_check&order=active_profile,device_name`, {
                     headers: {
@@ -1012,6 +1145,15 @@
                 });
 
                 if (!response.ok) {
+                    if (response.status === 401 || response.status === 403) {
+                        updateHealthStatus('unknown', []);
+                        const statusElement = document.getElementById('healthStatus');
+                        statusElement.querySelector('.health-status-title').textContent = 'Unknown';
+                        statusElement.querySelector('.health-status-time').textContent = 'Sign in required';
+                        updateAuthStatus();
+                        openConfigSection();
+                        return;
+                    }
                     throw new Error(`HTTP error! status: ${response.status}`);
                 }
 
@@ -1996,9 +2138,9 @@
         async function loadKidSummariesNow() {
             const url = localStorage.getItem('supabaseUrl');
             const key = localStorage.getItem('supabaseKey');
-            if (!url || !key) {
+            if (!url || !key || !Baeren.isSignedIn()) {
                 KID_PROFILES.forEach(profile => {
-                    clearKidSummary(profile, 'Setup');
+                    clearKidSummary(profile, !url || !key ? 'Setup' : 'Sign in');
                     clearRecordings(profile);
                     clearReadAloud(profile);
                     clearMedia(profile);

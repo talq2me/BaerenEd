@@ -25,13 +25,14 @@ This is a simple HTML-based parent report viewer that connects to your Supabase 
    - When you first visit the site, you'll see a configuration section
    - Enter your Supabase URL (e.g., `https://xxxxx.supabase.co`)
    - Enter your Supabase API Key (anon/public key)
-   - Click "Save Configuration"
-   - Your credentials are stored locally in your browser (not sent anywhere else)
+   - Enter your Supabase Auth email and password (required after the DB locked down anonymous access)
+   - Click "Save & Sign In"
+   - Your credentials and session are stored locally in your browser (not sent anywhere else)
 
 ## Usage
 
 1. Visit your GitHub Pages URL
-2. Configure Supabase credentials if not already done
+2. Configure Supabase credentials and sign in if not already done
 3. Click on a child's name to view their report
 4. The report will automatically fetch the latest data from Supabase
 
@@ -47,10 +48,7 @@ The report reads from the `user_data` table in Supabase with the following struc
 
 ## Security Note
 
-This page uses the Supabase REST API with your API key. The key is stored locally in your browser's localStorage. For production use, consider:
-- Using Row Level Security (RLS) policies in Supabase
-- Creating a read-only API key
-- Implementing authentication if needed
+Parent reports use the Supabase anon/public API key plus a signed-in Auth session (`baerenAuth` in localStorage). The API key alone can no longer read tables or call RPCs after `sql/lock_anon_require_login.sql`. Sign in from the Configuration section on `index.html` (same Auth user as the battle hub Parent setup). `baeren.js` swaps `Authorization: Bearer <anon key>` for your access token on Supabase requests.
 
 ## Customization
 
@@ -61,13 +59,14 @@ You can customize the report by editing `daily_progress_report.html`:
 
 ## Troubleshooting
 
-**"Configuration Required" error**:
+**"Configuration Required" / empty health status**:
 - Make sure you've entered your Supabase URL and API Key on the landing page
+- Sign in with Auth email and password (Configuration opens automatically when you are not signed in)
 - Check that the credentials are correct
 
 **"No data found" error**:
 - Verify that the profile name (AM or BM) exists in your Supabase `user_data` table
-- Check that your Supabase RLS policies allow reading the data
+- Confirm you are signed in; RLS only allows the `authenticated` role
 
 **Data not updating**:
 - The report fetches data when the page loads

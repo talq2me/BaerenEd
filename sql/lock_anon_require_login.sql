@@ -1,7 +1,8 @@
 -- Paste into Supabase SQL editor.
 -- Effect: the anon API key alone can no longer read/write your data or call RPCs.
 -- Callers must be signed in (authenticated JWT). Service role (Edge Functions) still works.
--- Your web app already signs in on the setup page; FamilyChecker signs in as the bot user.
+-- Your web app already signs in on the setup page; parent reports sign in from
+-- reports/index.html Configuration; FamilyChecker signs in as the bot user.
 -- After this, rotate the anon key if it was exposed in a chat.
 
 -- ---------------------------------------------------------------------------
