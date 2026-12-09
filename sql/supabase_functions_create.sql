@@ -1,14 +1,7 @@
-
 -- =============================================================================
-
 -- BaerenEd: Deploy all RPC/functions (drop + create)
-
--- Run after schema tables exist (see sql/supabase_schema_create.sql).
-
--- Regenerate from sql/regen_deploy_all_functions.ps1
-
+-- Generated from individual sql/af_*.sql files (see regen_deploy_all_functions.ps1).
 -- =============================================================================
-
 
 -- Drop existing function signatures first
 DROP FUNCTION IF EXISTS af_catalog_as_config(text);
@@ -51,11 +44,13 @@ DROP FUNCTION IF EXISTS af_get_user_last_reset(text);
 DROP FUNCTION IF EXISTS af_get_user_last_updated(text);
 DROP FUNCTION IF EXISTS af_grant_chore_reward(text, text, numeric);
 DROP FUNCTION IF EXISTS af_insert_user_data_profile(text);
+DROP FUNCTION IF EXISTS af_lesson_content_key(text, text, text);
 DROP FUNCTION IF EXISTS af_list_edu_site_check_tasks(text, date);
 DROP FUNCTION IF EXISTS af_list_reward_spinner();
 DROP FUNCTION IF EXISTS af_list_unscored_reading(text, text, date);
 DROP FUNCTION IF EXISTS af_list_unverified_spelling(text, text, date, text);
 DROP FUNCTION IF EXISTS af_log_behavior(text, text, text);
+DROP FUNCTION IF EXISTS af_mark_lesson_passed(text, text, text);
 DROP FUNCTION IF EXISTS af_mark_spelling_xtra_complete(text, text, date);
 DROP FUNCTION IF EXISTS af_maybe_advance_spelling_pools(text);
 DROP FUNCTION IF EXISTS af_maybe_complete_edu_site_checker_run(text);
@@ -583,7 +578,20 @@ BEGIN
       SELECT jsonb_object_agg(
         t->>'title',
         jsonb_build_object(
-          'status', COALESCE((existing_required->(t->>'title'))->>'status', 'incomplete'),
+          'status', CASE
+            WHEN (
+              af_lesson_content_key(p_profile, t->>'launch', t->>'url') IS NOT NULL
+              AND af_lesson_content_key(p_profile, t->>'launch', t->>'url')
+                  = NULLIF(v_game_indices->>'lesson_passed_' || (t->>'launch'), '')
+            ) THEN 'complete'
+            WHEN (
+              af_lesson_content_key(p_profile, t->>'launch', t->>'url') IS NOT NULL
+              AND NULLIF(v_game_indices->>'lesson_passed_' || (t->>'launch'), '') IS NOT NULL
+              AND af_lesson_content_key(p_profile, t->>'launch', t->>'url')
+                  IS DISTINCT FROM NULLIF(v_game_indices->>'lesson_passed_' || (t->>'launch'), '')
+            ) THEN 'incomplete'
+            ELSE COALESCE((existing_required->(t->>'title'))->>'status', 'incomplete')
+          END,
           'correct', existing_required->(t->>'title')->'correct',
           'incorrect', existing_required->(t->>'title')->'incorrect',
           'questions', existing_required->(t->>'title')->'questions',
@@ -2210,6 +2218,131 @@ GRANT EXECUTE ON FUNCTION af_reading_word_list(text) TO anon, authenticated, ser
 
 
 -- -----------------------------------------------------------------------------
+-- FILE: af_lesson_content_key.sql
+-- -----------------------------------------------------------------------------
+-- Content fingerprint for lesson-gated required tasks.
+-- When the kid passes a lesson, af_update_tasks_required stores this key in
+-- user_data.game_indices under lesson_passed_<launch>. Daily reset / config
+-- merge restores status=complete while the key still matches. FamilyChecker
+-- reupload (new file=, new reading_passages, or new chore sentence) changes
+-- the key so the task comes back.
+
+CREATE OR REPLACE FUNCTION af_lesson_content_key(
+  p_profile text,
+  p_launch text,
+  p_url text DEFAULT NULL
+)
+RETURNS text
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_profile text := upper(btrim(COALESCE(p_profile, '')));
+  v_launch text := btrim(COALESCE(p_launch, ''));
+  v_url text := COALESCE(p_url, '');
+  v_file text;
+  v_chore text;
+  v_lang text;
+  v_hash text;
+BEGIN
+  IF v_launch = '' THEN
+    RETURN NULL;
+  END IF;
+
+  IF v_launch = 'readAloud' THEN
+    v_lang := COALESCE(
+      NULLIF(lower((regexp_match(v_url, '[?&]lang=([^&]+)'))[1]), ''),
+      'en'
+    );
+    BEGIN
+      v_lang := af_reading_language(v_lang);
+    EXCEPTION WHEN OTHERS THEN
+      v_lang := 'en';
+    END;
+
+    SELECT md5(string_agg(p.text, E'\n' ORDER BY p.sort_order, p.id))
+      INTO v_hash
+    FROM reading_passages p
+    WHERE p.profile = v_profile
+      AND p.language = v_lang
+      AND p.enabled;
+
+    RETURN NULLIF(v_hash, '');
+  END IF;
+
+  IF v_launch IN ('ufliWordChains', 'ufliIrregularWords') THEN
+    -- Only pinned lessons (file= in the assignment URL) stay complete across days.
+    -- Rotate-all profiles keep the normal daily reset so the next index lesson appears.
+    v_file := NULLIF((regexp_match(v_url, '[?&]file=([^&]+)'))[1], '');
+    IF v_file IS NOT NULL THEN
+      RETURN 'file:' || lower(v_file);
+    END IF;
+    RETURN NULL;
+  END IF;
+
+  IF v_launch LIKE 'choreUfliSentence%' THEN
+    v_chore := NULLIF((regexp_match(v_url, '[?&]choreId=([^&]+)'))[1], '');
+    IF v_chore IS NOT NULL THEN
+      RETURN 'chore:' || lower(v_chore) || ':' || md5(v_url);
+    END IF;
+    RETURN 'url:' || md5(v_url);
+  END IF;
+
+  RETURN NULL;
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION af_lesson_content_key(text, text, text) TO anon, authenticated, service_role;
+
+
+-- -----------------------------------------------------------------------------
+-- FILE: af_mark_lesson_passed.sql
+-- -----------------------------------------------------------------------------
+-- Stamp game_indices.lesson_passed_<launch> so the required task stays complete
+-- across daily resets until FamilyChecker changes the lesson content key.
+
+CREATE OR REPLACE FUNCTION af_mark_lesson_passed(
+  p_profile text,
+  p_launch text,
+  p_url text DEFAULT NULL
+)
+RETURNS text
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_profile text := upper(btrim(COALESCE(p_profile, '')));
+  v_launch text := btrim(COALESCE(p_launch, ''));
+  v_key text;
+  v_gi_key text;
+BEGIN
+  IF v_profile NOT IN ('AM', 'BM', 'TE') OR v_launch = '' THEN
+    RETURN NULL;
+  END IF;
+
+  v_key := af_lesson_content_key(v_profile, v_launch, p_url);
+  IF v_key IS NULL OR btrim(v_key) = '' THEN
+    RETURN NULL;
+  END IF;
+
+  v_gi_key := 'lesson_passed_' || v_launch;
+
+  UPDATE user_data
+  SET game_indices = COALESCE(game_indices, '{}'::jsonb) || jsonb_build_object(v_gi_key, v_key),
+      last_updated = (NOW() AT TIME ZONE 'America/Toronto')
+  WHERE profile = v_profile;
+
+  RETURN v_key;
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION af_mark_lesson_passed(text, text, text) TO anon, authenticated, service_role;
+
+
+-- -----------------------------------------------------------------------------
 -- FILE: af_reading_passages_today.sql
 -- -----------------------------------------------------------------------------
 -- Call site: app/src/main/assets/html/readAloud.html when the game opens.
@@ -2616,6 +2749,9 @@ GRANT EXECUTE ON FUNCTION af_list_unscored_reading(text, text, date) TO anon, au
 -- words_correct is how many of those passage words the child said.
 -- Extra words the child added do not change the total.
 -- missed_words lists the expected words that were omitted or said wrong.
+-- When every clip for the day is scored and the kid got at least 80% of the
+-- words right overall, marks the required "read aloud" task complete and stamps
+-- lesson_passed_readAloud so it stays off the list until new passages arrive.
 -- Returns how many clips were scored.
 
 CREATE OR REPLACE FUNCTION af_score_reading_audio(p_scores jsonb)
@@ -2644,6 +2780,11 @@ DECLARE
   v_unscored int;
   v_have int;
   v_updated int := 0;
+  v_sum_correct int;
+  v_sum_total int;
+  v_title text;
+  v_url text;
+  v_pass_ratio numeric := 0.8;
 BEGIN
   IF p_scores IS NULL OR jsonb_typeof(p_scores) <> 'array' THEN
     RAISE EXCEPTION 'p_scores must be a JSON array';
@@ -2711,8 +2852,9 @@ BEGIN
         INTO v_tasks
       FROM unnest(v_ids) AS pid;
 
-      SELECT count(*) FILTER (WHERE words_correct IS NULL), count(*)
-        INTO v_unscored, v_have
+      SELECT count(*) FILTER (WHERE words_correct IS NULL), count(*),
+             COALESCE(SUM(words_correct), 0), COALESCE(SUM(words_total), 0)
+        INTO v_unscored, v_have, v_sum_correct, v_sum_total
       FROM image_uploads
       WHERE profile = v_profile
         AND task = ANY (v_tasks);
@@ -2723,6 +2865,48 @@ BEGIN
         WHERE profile = v_profile
           AND review_date = v_date
           AND language = v_language;
+
+        IF v_sum_total > 0
+           AND (v_sum_correct::numeric / v_sum_total::numeric) >= v_pass_ratio THEN
+          FOR v_title, v_url IN
+            SELECT wa.title, wa.url
+            FROM web_assignments wa
+            WHERE wa.profile = v_profile
+              AND wa.section = 'required'
+              AND wa.launch = 'readAloud'
+              AND COALESCE(wa.enabled, true)
+          LOOP
+            PERFORM af_update_tasks_required(
+              v_profile,
+              v_title,
+              'complete',
+              v_sum_correct,
+              GREATEST(v_sum_total - v_sum_correct, 0),
+              v_sum_total
+            );
+            -- Ensure stamp even if required_tasks was missing the title fields.
+            PERFORM af_mark_lesson_passed(v_profile, 'readAloud', v_url);
+          END LOOP;
+
+          -- Also complete from user_data titles when schedule titles differ.
+          FOR v_title IN
+            SELECT e.key
+            FROM user_data ud
+            CROSS JOIN LATERAL jsonb_each(COALESCE(ud.required_tasks, '{}'::jsonb)) AS e(key, value)
+            WHERE ud.profile = v_profile
+              AND e.value->>'launch' = 'readAloud'
+              AND COALESCE(e.value->>'status', 'incomplete') IS DISTINCT FROM 'complete'
+          LOOP
+            PERFORM af_update_tasks_required(
+              v_profile,
+              v_title,
+              'complete',
+              v_sum_correct,
+              GREATEST(v_sum_total - v_sum_correct, 0),
+              v_sum_total
+            );
+          END LOOP;
+        END IF;
       END IF;
     END IF;
   END LOOP;
@@ -3081,6 +3265,8 @@ DECLARE
   task_stars int;
   add_berries int := 0;
   add_mins int := 0;
+  v_launch text;
+  v_url text;
 BEGIN
   SELECT COALESCE(required_tasks, '{}'::jsonb) INTO cur FROM user_data WHERE profile = p_profile;
 
@@ -3113,6 +3299,16 @@ BEGIN
     banked_mins = COALESCE(banked_mins, 0) + add_mins,
     last_updated = (NOW() AT TIME ZONE 'America/Toronto')
   WHERE profile = p_profile;
+
+  -- Lesson-gated launches stay complete across daily resets until content changes.
+  IF new_status = 'complete' THEN
+    v_launch := COALESCE(new_task->>'launch', existing->>'launch');
+    v_url := COALESCE(new_task->>'url', existing->>'url');
+    IF v_launch IN ('readAloud', 'ufliWordChains', 'ufliIrregularWords')
+       OR v_launch LIKE 'choreUfliSentence%' THEN
+      PERFORM af_mark_lesson_passed(p_profile, v_launch, v_url);
+    END IF;
+  END IF;
 END;
 $$;
 
@@ -8336,6 +8532,20 @@ BEGIN
     WHERE lower(trim(x.section)) = 'checklist'
   ) THEN
     PERFORM af_update_tasks_from_config_checklist(v_profile);
+  END IF;
+
+  -- Refresh required tasks so a FamilyChecker URL/file change reopens lesson-gated
+  -- launches (read aloud, UFLI word chain, irregular words) when content keys differ.
+  IF EXISTS (
+    SELECT 1
+    FROM jsonb_to_recordset(p_rows) AS x(section text, launch text)
+    WHERE lower(trim(x.section)) = 'required'
+      AND (
+        nullif(btrim(x.launch), '') IN ('readAloud', 'ufliWordChains', 'ufliIrregularWords')
+        OR nullif(btrim(x.launch), '') LIKE 'choreUfliSentence%'
+      )
+  ) THEN
+    PERFORM af_update_tasks_from_config_required(v_profile);
   END IF;
 END;
 $$;

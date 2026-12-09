@@ -6,6 +6,9 @@
 -- words_correct is how many of those passage words the child said.
 -- Extra words the child added do not change the total.
 -- missed_words lists the expected words that were omitted or said wrong.
+-- When every clip for the day is scored and the kid got at least 80% of the
+-- words right overall, marks the required "read aloud" task complete and stamps
+-- lesson_passed_readAloud so it stays off the list until new passages arrive.
 -- Returns how many clips were scored.
 
 CREATE OR REPLACE FUNCTION af_score_reading_audio(p_scores jsonb)
@@ -34,6 +37,11 @@ DECLARE
   v_unscored int;
   v_have int;
   v_updated int := 0;
+  v_sum_correct int;
+  v_sum_total int;
+  v_title text;
+  v_url text;
+  v_pass_ratio numeric := 0.8;
 BEGIN
   IF p_scores IS NULL OR jsonb_typeof(p_scores) <> 'array' THEN
     RAISE EXCEPTION 'p_scores must be a JSON array';
@@ -101,8 +109,9 @@ BEGIN
         INTO v_tasks
       FROM unnest(v_ids) AS pid;
 
-      SELECT count(*) FILTER (WHERE words_correct IS NULL), count(*)
-        INTO v_unscored, v_have
+      SELECT count(*) FILTER (WHERE words_correct IS NULL), count(*),
+             COALESCE(SUM(words_correct), 0), COALESCE(SUM(words_total), 0)
+        INTO v_unscored, v_have, v_sum_correct, v_sum_total
       FROM image_uploads
       WHERE profile = v_profile
         AND task = ANY (v_tasks);
@@ -113,6 +122,48 @@ BEGIN
         WHERE profile = v_profile
           AND review_date = v_date
           AND language = v_language;
+
+        IF v_sum_total > 0
+           AND (v_sum_correct::numeric / v_sum_total::numeric) >= v_pass_ratio THEN
+          FOR v_title, v_url IN
+            SELECT wa.title, wa.url
+            FROM web_assignments wa
+            WHERE wa.profile = v_profile
+              AND wa.section = 'required'
+              AND wa.launch = 'readAloud'
+              AND COALESCE(wa.enabled, true)
+          LOOP
+            PERFORM af_update_tasks_required(
+              v_profile,
+              v_title,
+              'complete',
+              v_sum_correct,
+              GREATEST(v_sum_total - v_sum_correct, 0),
+              v_sum_total
+            );
+            -- Ensure stamp even if required_tasks was missing the title fields.
+            PERFORM af_mark_lesson_passed(v_profile, 'readAloud', v_url);
+          END LOOP;
+
+          -- Also complete from user_data titles when schedule titles differ.
+          FOR v_title IN
+            SELECT e.key
+            FROM user_data ud
+            CROSS JOIN LATERAL jsonb_each(COALESCE(ud.required_tasks, '{}'::jsonb)) AS e(key, value)
+            WHERE ud.profile = v_profile
+              AND e.value->>'launch' = 'readAloud'
+              AND COALESCE(e.value->>'status', 'incomplete') IS DISTINCT FROM 'complete'
+          LOOP
+            PERFORM af_update_tasks_required(
+              v_profile,
+              v_title,
+              'complete',
+              v_sum_correct,
+              GREATEST(v_sum_total - v_sum_correct, 0),
+              v_sum_total
+            );
+          END LOOP;
+        END IF;
       END IF;
     END IF;
   END LOOP;

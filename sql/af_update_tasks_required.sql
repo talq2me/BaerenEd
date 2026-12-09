@@ -30,6 +30,8 @@ DECLARE
   task_stars int;
   add_berries int := 0;
   add_mins int := 0;
+  v_launch text;
+  v_url text;
 BEGIN
   SELECT COALESCE(required_tasks, '{}'::jsonb) INTO cur FROM user_data WHERE profile = p_profile;
 
@@ -62,6 +64,16 @@ BEGIN
     banked_mins = COALESCE(banked_mins, 0) + add_mins,
     last_updated = (NOW() AT TIME ZONE 'America/Toronto')
   WHERE profile = p_profile;
+
+  -- Lesson-gated launches stay complete across daily resets until content changes.
+  IF new_status = 'complete' THEN
+    v_launch := COALESCE(new_task->>'launch', existing->>'launch');
+    v_url := COALESCE(new_task->>'url', existing->>'url');
+    IF v_launch IN ('readAloud', 'ufliWordChains', 'ufliIrregularWords')
+       OR v_launch LIKE 'choreUfliSentence%' THEN
+      PERFORM af_mark_lesson_passed(p_profile, v_launch, v_url);
+    END IF;
+  END IF;
 END;
 $$;
 

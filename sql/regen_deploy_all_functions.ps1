@@ -62,6 +62,10 @@ $files = @(
 
   "af_reading_word_list.sql",
 
+  "af_lesson_content_key.sql",
+
+  "af_mark_lesson_passed.sql",
+
   "af_reading_passages_today.sql",
 
   "af_enqueue_reading_audio_review.sql",
