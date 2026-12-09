@@ -164,6 +164,20 @@ BEGIN
   ) THEN
     PERFORM af_update_tasks_from_config_checklist(v_profile);
   END IF;
+
+  -- Refresh required tasks so a FamilyChecker URL/file change reopens lesson-gated
+  -- launches (read aloud, UFLI word chain, irregular words) when content keys differ.
+  IF EXISTS (
+    SELECT 1
+    FROM jsonb_to_recordset(p_rows) AS x(section text, launch text)
+    WHERE lower(trim(x.section)) = 'required'
+      AND (
+        nullif(btrim(x.launch), '') IN ('readAloud', 'ufliWordChains', 'ufliIrregularWords')
+        OR nullif(btrim(x.launch), '') LIKE 'choreUfliSentence%'
+      )
+  ) THEN
+    PERFORM af_update_tasks_from_config_required(v_profile);
+  END IF;
 END;
 $$;
 

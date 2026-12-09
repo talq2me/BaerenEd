@@ -37,7 +37,20 @@ BEGIN
       SELECT jsonb_object_agg(
         t->>'title',
         jsonb_build_object(
-          'status', COALESCE((existing_required->(t->>'title'))->>'status', 'incomplete'),
+          'status', CASE
+            WHEN (
+              af_lesson_content_key(p_profile, t->>'launch', t->>'url') IS NOT NULL
+              AND af_lesson_content_key(p_profile, t->>'launch', t->>'url')
+                  = NULLIF(v_game_indices->>'lesson_passed_' || (t->>'launch'), '')
+            ) THEN 'complete'
+            WHEN (
+              af_lesson_content_key(p_profile, t->>'launch', t->>'url') IS NOT NULL
+              AND NULLIF(v_game_indices->>'lesson_passed_' || (t->>'launch'), '') IS NOT NULL
+              AND af_lesson_content_key(p_profile, t->>'launch', t->>'url')
+                  IS DISTINCT FROM NULLIF(v_game_indices->>'lesson_passed_' || (t->>'launch'), '')
+            ) THEN 'incomplete'
+            ELSE COALESCE((existing_required->(t->>'title'))->>'status', 'incomplete')
+          END,
           'correct', existing_required->(t->>'title')->'correct',
           'incorrect', existing_required->(t->>'title')->'incorrect',
           'questions', existing_required->(t->>'title')->'questions',
