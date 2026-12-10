@@ -1,5 +1,6 @@
 -- Kid edu-sites checkoff dialog.
 -- Lists every visible-today assignment with verify_kind, plus done state and webhook status.
+-- One row per title (checklist preferred over required). Includes url for optional Open.
 -- Call: {"p_profile":"BM"}
 
 CREATE OR REPLACE FUNCTION af_get_edu_sites_checkoff(p_profile text)
@@ -26,25 +27,36 @@ BEGIN
   SELECT COALESCE(
     jsonb_agg(
       jsonb_build_object(
-        'title', t.task_name,
-        'is_checklist', t.is_checklist,
-        'section', CASE WHEN t.is_checklist THEN 'checklist' ELSE 'required' END,
-        'verify_kind', wa.verify_kind,
-        'done', lower(t.completion_status) IN ('complete', 'done'),
-        'berry_value', COALESCE(t.berry_value, 0)
+        'title', x.title,
+        'is_checklist', x.is_checklist,
+        'section', CASE WHEN x.is_checklist THEN 'checklist' ELSE 'required' END,
+        'verify_kind', x.verify_kind,
+        'url', x.url,
+        'done', x.done,
+        'berry_value', x.berry_value
       )
-      ORDER BY t.is_checklist, t.task_name
+      ORDER BY x.title
     ),
     '[]'::jsonb
   )
   INTO v_sites
-  FROM af_get_tasks_required(v_profile) AS t
-  INNER JOIN web_assignments wa
-    ON wa.profile = v_profile
-   AND wa.title = t.task_name
-   AND wa.section = CASE WHEN t.is_checklist THEN 'checklist' ELSE 'required' END
-   AND wa.enabled
-   AND btrim(COALESCE(wa.verify_kind, '')) <> '';
+  FROM (
+    SELECT DISTINCT ON (t.task_name)
+      t.task_name AS title,
+      t.is_checklist,
+      wa.verify_kind,
+      NULLIF(btrim(wa.url), '') AS url,
+      lower(t.completion_status) IN ('complete', 'done') AS done,
+      COALESCE(t.berry_value, 0) AS berry_value
+    FROM af_get_tasks_required(v_profile) AS t
+    INNER JOIN web_assignments wa
+      ON wa.profile = v_profile
+     AND wa.title = t.task_name
+     AND wa.section = CASE WHEN t.is_checklist THEN 'checklist' ELSE 'required' END
+     AND wa.enabled
+     AND btrim(COALESCE(wa.verify_kind, '')) <> ''
+    ORDER BY t.task_name, t.is_checklist DESC
+  ) x;
 
   v_total := jsonb_array_length(v_sites);
   SELECT count(*)::int INTO v_done

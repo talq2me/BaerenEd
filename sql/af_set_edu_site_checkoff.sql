@@ -1,10 +1,15 @@
 -- Toggle one edu-site checkoff row (required or checklist) without the old scraper goal gate.
+-- Prefer checklist when the same title exists in both sections.
 -- Call: {"p_profile":"BM","p_title":"Rallye","p_done":true}
+-- Optional: {"p_is_checklist":true}
+
+DROP FUNCTION IF EXISTS af_set_edu_site_checkoff(text, text, boolean);
 
 CREATE OR REPLACE FUNCTION af_set_edu_site_checkoff(
   p_profile text,
   p_title text,
-  p_done boolean
+  p_done boolean,
+  p_is_checklist boolean DEFAULT NULL
 )
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -35,6 +40,8 @@ BEGIN
    AND wa.enabled
    AND btrim(COALESCE(wa.verify_kind, '')) <> ''
   WHERE t.task_name = v_title
+    AND (p_is_checklist IS NULL OR t.is_checklist = p_is_checklist)
+  ORDER BY t.is_checklist DESC
   LIMIT 1;
 
   IF v_section IS NULL THEN
@@ -53,4 +60,4 @@ BEGIN
 END;
 $$;
 
-GRANT EXECUTE ON FUNCTION af_set_edu_site_checkoff(text, text, boolean) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION af_set_edu_site_checkoff(text, text, boolean, boolean) TO authenticated, service_role;

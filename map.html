@@ -134,7 +134,19 @@
         const rpcName = practice ? "af_get_tasks_practice" : "af_get_tasks_required";
         const completion = await Baeren.rpc(rpcName, { p_profile: profile });
         const done = Tasks.completionMap(completion, false);
+        const eduTitles = {};
+        if (!practice) {
+          try {
+            const edu = await Baeren.rpc("af_get_edu_sites_checkoff", { p_profile: profile });
+            ((edu && edu.sites) || []).forEach(function (site) {
+              if (site && site.title) eduTitles[site.title] = true;
+            });
+          } catch (e) {
+            console.warn(e);
+          }
+        }
         const tasks = (rows || []).filter(function (task) {
+          if (eduTitles[task.title]) return false;
           if (task.section === section) return true;
           return !practice && (task.section === "checklist" || task.checklist);
         });
@@ -147,7 +159,7 @@
             if (!title) return;
             const status = String(row.completion_status || "").toLowerCase();
             done[title] = status === "complete" || status === "done";
-            if (listed[title]) return;
+            if (eduTitles[title] || listed[title]) return;
             tasks.push({
               title: title,
               launch: row.launch || ("checklist_" + title),

@@ -1,6 +1,7 @@
 -- Call site: map.html required and practice lists.
 -- Today's visible assignments for one profile.
--- Checklist rows are included so the required list can offer a check-off (Rallye Lecture and other site tasks).
+-- Checklist rows without verify_kind stay on the required map as tap-to-check.
+-- Edu-site rows (verify_kind set) live only on Edu Sites — not duplicated here.
 
 CREATE OR REPLACE FUNCTION af_web_list_tasks(p_profile text)
 RETURNS jsonb
@@ -49,6 +50,7 @@ BEGIN
     WHERE a.profile = v_profile
       AND a.enabled
       AND a.section <> 'checklist'
+      AND btrim(COALESCE(a.verify_kind, '')) = ''
       AND (
         a.display_days IS NULL
         OR btrim(a.display_days) = ''
@@ -69,6 +71,7 @@ BEGIN
     WHERE a.profile = v_profile
       AND a.enabled
       AND a.section = 'checklist'
+      AND btrim(COALESCE(a.verify_kind, '')) = ''
       AND (
         a.display_days IS NULL
         OR btrim(a.display_days) = ''

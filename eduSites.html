@@ -9,8 +9,21 @@
     body { max-width: 32rem; margin: 1.5rem auto; padding: 0 1rem; font-family: Georgia, serif; }
     h1 { font-size: 1.6rem; margin-bottom: 0.35rem; }
     .hint { color: #444; margin-bottom: 1rem; }
-    .site { display: flex; gap: 0.6rem; align-items: center; padding: 0.45rem 0; border-bottom: 1px solid #ddd; }
-    .site input { width: 1.2rem; height: 1.2rem; }
+    .site {
+      display: flex;
+      gap: 0.6rem;
+      align-items: center;
+      padding: 0.55rem 0;
+      border-bottom: 1px solid #ddd;
+    }
+    .site input { width: 1.2rem; height: 1.2rem; flex-shrink: 0; }
+    .site-name { flex: 1; min-width: 0; }
+    .site .open {
+      flex-shrink: 0;
+      font: inherit;
+      padding: 0.35rem 0.7rem;
+      cursor: pointer;
+    }
     .actions { display: flex; gap: 0.75rem; margin-top: 1.25rem; flex-wrap: wrap; }
     button { font: inherit; padding: 0.55rem 0.9rem; cursor: pointer; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -42,6 +55,24 @@
         status.textContent = msg || "";
       }
 
+      function openSite(url) {
+        const href = String(url || "").trim();
+        if (!href) return;
+        if (window.Android && typeof window.Android.openUrl === "function") {
+          try {
+            window.Android.openUrl(href);
+            return;
+          } catch (e) {}
+        }
+        if (window.Android && typeof window.Android.openChrome === "function") {
+          try {
+            window.Android.openChrome(href);
+            return;
+          } catch (e) {}
+        }
+        window.open(href, "_blank", "noopener,noreferrer");
+      }
+
       function render(payload) {
         list.innerHTML = "";
         const sites = (payload && payload.sites) || [];
@@ -53,15 +84,16 @@
         if (payload.webhook_sent) {
           hint.textContent = "Already sent for checking today. You can still update checkmarks.";
         } else {
-          hint.textContent = "Check each site when you finish it. Close anytime and come back. When all are checked, tap All done.";
+          hint.textContent = "Check each site when you finish it. Open opens the site. Close anytime and come back. When all are checked, tap All done.";
         }
         sites.forEach(function (site) {
-          const row = document.createElement("label");
+          const row = document.createElement("div");
           row.className = "site";
           const box = document.createElement("input");
           box.type = "checkbox";
           box.checked = !!site.done;
           const name = document.createElement("span");
+          name.className = "site-name";
           name.textContent = site.title;
           box.addEventListener("change", function () {
             box.disabled = true;
@@ -69,7 +101,8 @@
             Baeren.rpc("af_set_edu_site_checkoff", {
               p_profile: profile(),
               p_title: site.title,
-              p_done: box.checked
+              p_done: box.checked,
+              p_is_checklist: !!site.is_checklist
             }).then(function (next) {
               box.disabled = false;
               setStatus("");
@@ -82,6 +115,16 @@
           });
           row.appendChild(box);
           row.appendChild(name);
+          if (site.url) {
+            const openBtn = document.createElement("button");
+            openBtn.type = "button";
+            openBtn.className = "open";
+            openBtn.textContent = "Open";
+            openBtn.addEventListener("click", function () {
+              openSite(site.url);
+            });
+            row.appendChild(openBtn);
+          }
           list.appendChild(row);
         });
         doneBtn.disabled = !payload.can_confirm;

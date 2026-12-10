@@ -79,6 +79,7 @@ DROP FUNCTION IF EXISTS af_score_reading_audio(jsonb);
 DROP FUNCTION IF EXISTS af_score_spelling_jumble(text, text, date, text[], boolean, jsonb);
 DROP FUNCTION IF EXISTS af_score_spelling_photos(jsonb);
 DROP FUNCTION IF EXISTS af_set_edu_site_checkoff(text, text, boolean);
+DROP FUNCTION IF EXISTS af_set_edu_site_checkoff(text, text, boolean, boolean);
 DROP FUNCTION IF EXISTS af_set_spelling_xtra_words(text, text, date, text[]);
 DROP FUNCTION IF EXISTS af_story_read_assigned_today(text, date, int);
 DROP FUNCTION IF EXISTS af_update_behavior_log_time(bigint, timestamp);
@@ -4179,6 +4180,7 @@ GRANT EXECUTE ON FUNCTION af_list_edu_site_check_tasks(text, date) TO anon, auth
 -- -----------------------------------------------------------------------------
 -- Kid edu-sites checkoff dialog.
 -- Lists every visible-today assignment with verify_kind, plus done state and webhook status.
+-- One row per title (checklist preferred over required). Includes url for optional Open.
 -- Call: {"p_profile":"BM"}
 
 CREATE OR REPLACE FUNCTION af_get_edu_sites_checkoff(p_profile text)
@@ -4205,25 +4207,36 @@ BEGIN
   SELECT COALESCE(
     jsonb_agg(
       jsonb_build_object(
-        'title', t.task_name,
-        'is_checklist', t.is_checklist,
-        'section', CASE WHEN t.is_checklist THEN 'checklist' ELSE 'required' END,
-        'verify_kind', wa.verify_kind,
-        'done', lower(t.completion_status) IN ('complete', 'done'),
-        'berry_value', COALESCE(t.berry_value, 0)
+        'title', x.title,
+        'is_checklist', x.is_checklist,
+        'section', CASE WHEN x.is_checklist THEN 'checklist' ELSE 'required' END,
+        'verify_kind', x.verify_kind,
+        'url', x.url,
+        'done', x.done,
+        'berry_value', x.berry_value
       )
-      ORDER BY t.is_checklist, t.task_name
+      ORDER BY x.title
     ),
     '[]'::jsonb
   )
   INTO v_sites
-  FROM af_get_tasks_required(v_profile) AS t
-  INNER JOIN web_assignments wa
-    ON wa.profile = v_profile
-   AND wa.title = t.task_name
-   AND wa.section = CASE WHEN t.is_checklist THEN 'checklist' ELSE 'required' END
-   AND wa.enabled
-   AND btrim(COALESCE(wa.verify_kind, '')) <> '';
+  FROM (
+    SELECT DISTINCT ON (t.task_name)
+      t.task_name AS title,
+      t.is_checklist,
+      wa.verify_kind,
+      NULLIF(btrim(wa.url), '') AS url,
+      lower(t.completion_status) IN ('complete', 'done') AS done,
+      COALESCE(t.berry_value, 0) AS berry_value
+    FROM af_get_tasks_required(v_profile) AS t
+    INNER JOIN web_assignments wa
+      ON wa.profile = v_profile
+     AND wa.title = t.task_name
+     AND wa.section = CASE WHEN t.is_checklist THEN 'checklist' ELSE 'required' END
+     AND wa.enabled
+     AND btrim(COALESCE(wa.verify_kind, '')) <> ''
+    ORDER BY t.task_name, t.is_checklist DESC
+  ) x;
 
   v_total := jsonb_array_length(v_sites);
   SELECT count(*)::int INTO v_done
@@ -4261,12 +4274,17 @@ GRANT EXECUTE ON FUNCTION af_get_edu_sites_checkoff(text) TO authenticated, serv
 -- FILE: af_set_edu_site_checkoff.sql
 -- -----------------------------------------------------------------------------
 -- Toggle one edu-site checkoff row (required or checklist) without the old scraper goal gate.
+-- Prefer checklist when the same title exists in both sections.
 -- Call: {"p_profile":"BM","p_title":"Rallye","p_done":true}
+-- Optional: {"p_is_checklist":true}
+
+DROP FUNCTION IF EXISTS af_set_edu_site_checkoff(text, text, boolean);
 
 CREATE OR REPLACE FUNCTION af_set_edu_site_checkoff(
   p_profile text,
   p_title text,
-  p_done boolean
+  p_done boolean,
+  p_is_checklist boolean DEFAULT NULL
 )
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -4297,6 +4315,8 @@ BEGIN
    AND wa.enabled
    AND btrim(COALESCE(wa.verify_kind, '')) <> ''
   WHERE t.task_name = v_title
+    AND (p_is_checklist IS NULL OR t.is_checklist = p_is_checklist)
+  ORDER BY t.is_checklist DESC
   LIMIT 1;
 
   IF v_section IS NULL THEN
@@ -4315,7 +4335,7 @@ BEGIN
 END;
 $$;
 
-GRANT EXECUTE ON FUNCTION af_set_edu_site_checkoff(text, text, boolean) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION af_set_edu_site_checkoff(text, text, boolean, boolean) TO authenticated, service_role;
 
 
 -- -----------------------------------------------------------------------------
@@ -8019,7 +8039,8 @@ GRANT EXECUTE ON FUNCTION af_delete_behavior_log(bigint) TO anon, authenticated,
 -- -----------------------------------------------------------------------------
 -- Call site: map.html required and practice lists.
 -- Today's visible assignments for one profile.
--- Checklist rows are included so the required list can offer a check-off (Rallye Lecture and other site tasks).
+-- Checklist rows without verify_kind stay on the required map as tap-to-check.
+-- Edu-site rows (verify_kind set) live only on Edu Sites — not duplicated here.
 
 CREATE OR REPLACE FUNCTION af_web_list_tasks(p_profile text)
 RETURNS jsonb
@@ -8068,6 +8089,7 @@ BEGIN
     WHERE a.profile = v_profile
       AND a.enabled
       AND a.section <> 'checklist'
+      AND btrim(COALESCE(a.verify_kind, '')) = ''
       AND (
         a.display_days IS NULL
         OR btrim(a.display_days) = ''
@@ -8088,6 +8110,7 @@ BEGIN
     WHERE a.profile = v_profile
       AND a.enabled
       AND a.section = 'checklist'
+      AND btrim(COALESCE(a.verify_kind, '')) = ''
       AND (
         a.display_days IS NULL
         OR btrim(a.display_days) = ''
