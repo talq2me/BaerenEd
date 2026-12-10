@@ -69,6 +69,7 @@
             font-variant-numeric: tabular-nums;
         }
         .timer.idle { color: #666; font-size: 28px; }
+        .timer.countdown { color: #ef6c00; font-size: 48px; }
         .recording-dot {
             display: inline-block;
             width: 14px;
@@ -113,6 +114,7 @@
     </div>
     <script>
         const DEFAULT_MAX_SECONDS = 90;
+        const DEFAULT_COUNTDOWN_SECONDS = 3;
         let mediaRecorder = null;
         let mediaStream = null;
         let recordedChunks = [];
@@ -121,15 +123,19 @@
         let recordedMimeType = 'audio/webm';
         let recording = false;
         let submitting = false;
+        let countingDown = false;
+        let countdownInterval = null;
         let timerInterval = null;
         let recordStartedAt = 0;
         let elapsedMs = 0;
         let maxSeconds = DEFAULT_MAX_SECONDS;
+        let countdownSeconds = DEFAULT_COUNTDOWN_SECONDS;
         let language = 'en';
         let count = 2;
         let day = '';
         let passages = [];
         let index = 0;
+        let audioCtx = null;
 
         function readParams() {
             const params = new URLSearchParams(window.location.search);
@@ -139,6 +145,50 @@
             count = Number.isFinite(rawCount) && rawCount > 0 ? Math.floor(rawCount) : 2;
             const rawMax = Number(params.get('maxSeconds'));
             maxSeconds = Number.isFinite(rawMax) && rawMax >= 10 ? rawMax : DEFAULT_MAX_SECONDS;
+            const rawCd = params.get('countdownSeconds');
+            countdownSeconds = rawCd != null && rawCd !== '' ? Number(rawCd) : DEFAULT_COUNTDOWN_SECONDS;
+            if (!Number.isFinite(countdownSeconds) || countdownSeconds < 0) {
+                countdownSeconds = DEFAULT_COUNTDOWN_SECONDS;
+            }
+        }
+
+        function ensureAudioCtx() {
+            try {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (!Ctx) return null;
+                if (!audioCtx) audioCtx = new Ctx();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                return audioCtx;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        /** Beep so the kid knows when to start speaking (after the mic is live). */
+        function playBeep(freq, durationMs, volume) {
+            try {
+                const ctx = ensureAudioCtx();
+                if (!ctx) return;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = freq || 880;
+                gain.gain.value = volume != null ? volume : 0.35;
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                const now = ctx.currentTime;
+                osc.start(now);
+                gain.gain.setValueAtTime(gain.gain.value, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + (durationMs || 180) / 1000);
+                osc.stop(now + (durationMs || 180) / 1000 + 0.02);
+            } catch (e) {
+                console.warn('beep failed', e);
+            }
+        }
+
+        function signalRecordingStarted() {
+            playBeep(1046, 320, 0.45);
+            showMessage('Recording! Start reading now.', 'info');
         }
 
         function currentProfile() {
@@ -192,11 +242,13 @@
 
         function updateTimerDisplay() {
             const el = document.getElementById('timerDisplay');
+            if (countingDown) return;
             const secs = elapsedMs / 1000;
             if (recording) {
-                el.classList.remove('idle');
+                el.classList.remove('idle', 'countdown');
                 el.innerHTML = '<span class="recording-dot"></span>' + formatMmSs(secs);
             } else {
+                el.classList.remove('countdown');
                 el.classList.add('idle');
                 el.textContent = formatMmSs(secs);
             }
@@ -310,7 +362,8 @@
             document.getElementById('recorderPanel').classList.add('hidden');
         }
 
-        // Same completion path as UFLI sentence chores (choreAudio.html): upload then gameCompleted.
+        // Complete on submit like UFLI sentence chores (choreAudio.html). Whisper still
+        // scores the clips for parents; it should not leave the required task stuck.
         function finishTask() {
             document.getElementById('progress').textContent = 'All done for today';
             document.getElementById('passage').textContent = 'You read every sentence.';
@@ -327,6 +380,11 @@
                 setBusy(false);
                 showMessage('Recording saved. Close this screen when ready.', 'success');
             }
+            if (window.Android && typeof window.Android.closeActivity === 'function') {
+                try {
+                    setTimeout(function () { window.Android.closeActivity(); }, 1200);
+                } catch (e) {}
+            }
         }
 
         function finishAfterUploads() {
@@ -342,36 +400,89 @@
             });
         }
 
-        async function startRecording() {
-            if (submitting || recording || !passages[index]) return;
+        function cancelCountdown() {
+            clearInterval(countdownInterval);
+            countdownInterval = null;
+            countingDown = false;
+            document.getElementById('recordBtn').disabled = submitting || !passages[index];
+        }
+
+        function beginCountdownThenRecord() {
+            if (submitting || recording || countingDown || !passages[index]) return;
             hideMessage();
-            showMessage('Starting microphone...', 'info');
             resetRecorded();
+            ensureAudioCtx();
+
+            countingDown = true;
+            document.getElementById('recordBtn').disabled = true;
+            document.getElementById('recordBtn').textContent = 'Get ready…';
+
+            const el = document.getElementById('timerDisplay');
+            el.classList.remove('idle');
+            el.classList.add('countdown');
+
+            if (countdownSeconds <= 0) {
+                countingDown = false;
+                el.classList.remove('countdown');
+                startRecordingNow();
+                return;
+            }
+
+            let remaining = Math.ceil(countdownSeconds);
+
+            function tickCountdown() {
+                if (remaining > 0) {
+                    el.textContent = String(remaining);
+                    playBeep(660, 120, 0.3);
+                    showMessage('Recording starts in ' + remaining + '…', 'info');
+                    remaining -= 1;
+                    return;
+                }
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+                countingDown = false;
+                el.classList.remove('countdown');
+                startRecordingNow();
+            }
+
+            tickCountdown();
+            countdownInterval = setInterval(tickCountdown, 1000);
+        }
+
+        async function startRecordingNow() {
+            if (submitting || recording || !passages[index]) return;
+            showMessage('Starting microphone...', 'info');
 
             if (useNativeAudio()) {
                 window.__onNativeAudioStartOk = function() {
                     recording = true;
                     startTimer();
+                    document.getElementById('recordBtn').disabled = false;
                     document.getElementById('recordBtn').textContent = 'Stop';
                     document.getElementById('recordBtn').classList.remove('record-button');
                     document.getElementById('recordBtn').classList.add('stop-button');
-                    hideMessage();
+                    signalRecordingStarted();
                 };
                 window.__onNativeAudioStartErr = function(msg) {
                     recording = false;
                     stopTimer();
+                    document.getElementById('recordBtn').disabled = false;
                     document.getElementById('recordBtn').textContent = 'Record';
                     showMessage('Could not start microphone: ' + msg, 'error');
                 };
                 try {
                     window.Android.startAudioRecording('__onNativeAudioStartOk', '__onNativeAudioStartErr');
                 } catch (e) {
+                    document.getElementById('recordBtn').disabled = false;
+                    document.getElementById('recordBtn').textContent = 'Record';
                     showMessage('Could not start microphone: ' + e.message, 'error');
                 }
                 return;
             }
 
             if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function' || typeof MediaRecorder === 'undefined') {
+                document.getElementById('recordBtn').disabled = false;
+                document.getElementById('recordBtn').textContent = 'Record';
                 showMessage('Microphone not available on this device.', 'error');
                 return;
             }
@@ -386,6 +497,8 @@
                     : new MediaRecorder(mediaStream);
             } catch (e) {
                 stopMediaStream();
+                document.getElementById('recordBtn').disabled = false;
+                document.getElementById('recordBtn').textContent = 'Record';
                 const detail = (e && (e.name || e.message)) ? (e.name + ': ' + e.message) : String(e);
                 showMessage('Could not start microphone (' + detail + ').', 'error');
                 return;
@@ -418,10 +531,11 @@
             mediaRecorder.start(1000);
             recording = true;
             startTimer();
+            document.getElementById('recordBtn').disabled = false;
             document.getElementById('recordBtn').textContent = 'Stop';
             document.getElementById('recordBtn').classList.remove('record-button');
             document.getElementById('recordBtn').classList.add('stop-button');
-            hideMessage();
+            signalRecordingStarted();
         }
 
         function stopRecording() {
@@ -467,8 +581,17 @@
 
         function toggleRecord() {
             if (submitting || !passages[index]) return;
+            if (countingDown) {
+                cancelCountdown();
+                document.getElementById('recordBtn').textContent = 'Record';
+                document.getElementById('timerDisplay').classList.remove('countdown');
+                document.getElementById('timerDisplay').classList.add('idle');
+                document.getElementById('timerDisplay').textContent = '0:00';
+                hideMessage();
+                return;
+            }
             if (recording) stopRecording();
-            else startRecording();
+            else beginCountdownThenRecord();
         }
 
         function submitAudio() {

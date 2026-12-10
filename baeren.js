@@ -109,6 +109,10 @@
     return authRequest("password", { email: email, password: password });
   }
 
+  function signOut() {
+    localStorage.removeItem(AUTH_KEY);
+  }
+
   async function accessToken() {
     const auth = storedAuth();
     if (auth && auth.access_token && auth.expires_at - 60000 > Date.now()) return auth.access_token;
@@ -301,6 +305,7 @@
     hasDb,
     isSignedIn,
     signIn,
+    signOut,
     accessToken,
     pinOk,
     checkPin,
