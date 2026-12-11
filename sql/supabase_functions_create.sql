@@ -2222,11 +2222,11 @@ GRANT EXECUTE ON FUNCTION af_reading_word_list(text) TO anon, authenticated, ser
 -- FILE: af_lesson_content_key.sql
 -- -----------------------------------------------------------------------------
 -- Content fingerprint for lesson-gated required tasks.
--- When the kid passes a lesson, af_update_tasks_required stores this key in
--- user_data.game_indices under lesson_passed_<launch>. Daily reset / config
--- merge restores status=complete while the key still matches. FamilyChecker
--- reupload (new file=, new reading_passages, or new chore sentence) changes
--- the key so the task comes back.
+-- After 2 completions on the same fingerprint, af_mark_lesson_passed stores
+-- this key in user_data.game_indices under lesson_passed_<launch>. Daily reset
+-- / config merge restores status=complete while the key still matches.
+-- FamilyChecker/Grok reupload (new file=, new reading_passages, or new chore
+-- sentence) changes the key so the task comes back.
 
 CREATE OR REPLACE FUNCTION af_lesson_content_key(
   p_profile text,
@@ -2301,8 +2301,15 @@ GRANT EXECUTE ON FUNCTION af_lesson_content_key(text, text, text) TO anon, authe
 -- -----------------------------------------------------------------------------
 -- FILE: af_mark_lesson_passed.sql
 -- -----------------------------------------------------------------------------
--- Stamp game_indices.lesson_passed_<launch> so the required task stays complete
--- across daily resets until FamilyChecker changes the lesson content key.
+-- Record one successful completion toward the lesson-gate threshold.
+-- After 2 completions on the same content fingerprint, stamps
+-- game_indices.lesson_passed_<launch> so daily reset keeps the task complete
+-- (and the Required map can hide it) until FamilyChecker/Grok changes content.
+--
+-- game_indices keys:
+--   lesson_pass_key_<launch>   = content key currently being counted
+--   lesson_pass_count_<launch> = completions for that key (1 or 2+)
+--   lesson_passed_<launch>     = content key once count >= 2
 
 CREATE OR REPLACE FUNCTION af_mark_lesson_passed(
   p_profile text,
@@ -2318,7 +2325,12 @@ DECLARE
   v_profile text := upper(btrim(COALESCE(p_profile, '')));
   v_launch text := btrim(COALESCE(p_launch, ''));
   v_key text;
-  v_gi_key text;
+  v_prev_key text;
+  v_count int;
+  v_gi jsonb;
+  v_pass_key text;
+  v_count_key text;
+  v_passed_key text;
 BEGIN
   IF v_profile NOT IN ('AM', 'BM', 'TE') OR v_launch = '' THEN
     RETURN NULL;
@@ -2329,10 +2341,35 @@ BEGIN
     RETURN NULL;
   END IF;
 
-  v_gi_key := 'lesson_passed_' || v_launch;
+  v_pass_key := 'lesson_pass_key_' || v_launch;
+  v_count_key := 'lesson_pass_count_' || v_launch;
+  v_passed_key := 'lesson_passed_' || v_launch;
+
+  SELECT COALESCE(game_indices, '{}'::jsonb) INTO v_gi
+  FROM user_data
+  WHERE profile = v_profile;
+
+  v_prev_key := NULLIF(v_gi->>v_pass_key, '');
+  IF v_prev_key IS NOT DISTINCT FROM v_key THEN
+    v_count := COALESCE(NULLIF(v_gi->>v_count_key, '')::int, 0) + 1;
+  ELSE
+    v_count := 1;
+  END IF;
+
+  v_gi := v_gi
+    || jsonb_build_object(
+      v_pass_key, v_key,
+      v_count_key, v_count
+    );
+
+  IF v_count >= 2 THEN
+    v_gi := v_gi || jsonb_build_object(v_passed_key, v_key);
+  ELSE
+    v_gi := v_gi - v_passed_key;
+  END IF;
 
   UPDATE user_data
-  SET game_indices = COALESCE(game_indices, '{}'::jsonb) || jsonb_build_object(v_gi_key, v_key),
+  SET game_indices = v_gi,
       last_updated = (NOW() AT TIME ZONE 'America/Toronto')
   WHERE profile = v_profile;
 
@@ -2751,8 +2788,8 @@ GRANT EXECUTE ON FUNCTION af_list_unscored_reading(text, text, date) TO anon, au
 -- Extra words the child added do not change the total.
 -- missed_words lists the expected words that were omitted or said wrong.
 -- When every clip for the day is scored and the kid got at least 80% of the
--- words right overall, marks the required "read aloud" task complete and stamps
--- lesson_passed_readAloud so it stays off the list until new passages arrive.
+-- words right overall, marks the required "read aloud" task complete (pass
+-- count / lesson_passed stamp is owned by af_update_tasks_required).
 -- Returns how many clips were scored.
 
 CREATE OR REPLACE FUNCTION af_score_reading_audio(p_scores jsonb)
@@ -2885,8 +2922,8 @@ BEGIN
               GREATEST(v_sum_total - v_sum_correct, 0),
               v_sum_total
             );
-            -- Ensure stamp even if required_tasks was missing the title fields.
-            PERFORM af_mark_lesson_passed(v_profile, 'readAloud', v_url);
+            -- Pass count / lesson stamp is handled inside af_update_tasks_required
+            -- on incomplete→complete only (needs 2 kid completions for the same content).
           END LOOP;
 
           -- Also complete from user_data titles when schedule titles differ.
@@ -3301,8 +3338,10 @@ BEGIN
     last_updated = (NOW() AT TIME ZONE 'America/Toronto')
   WHERE profile = p_profile;
 
-  -- Lesson-gated launches stay complete across daily resets until content changes.
-  IF new_status = 'complete' THEN
+  -- Lesson-gated launches: count each incomplete→complete toward 2 passes, then
+  -- stay complete across daily resets until FamilyChecker/Grok changes content.
+  IF new_status = 'complete'
+     AND (old_status IS NULL OR old_status IS DISTINCT FROM 'complete') THEN
     v_launch := COALESCE(new_task->>'launch', existing->>'launch');
     v_url := COALESCE(new_task->>'url', existing->>'url');
     IF v_launch IN ('readAloud', 'ufliWordChains', 'ufliIrregularWords')

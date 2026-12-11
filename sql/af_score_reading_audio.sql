@@ -7,8 +7,8 @@
 -- Extra words the child added do not change the total.
 -- missed_words lists the expected words that were omitted or said wrong.
 -- When every clip for the day is scored and the kid got at least 80% of the
--- words right overall, marks the required "read aloud" task complete and stamps
--- lesson_passed_readAloud so it stays off the list until new passages arrive.
+-- words right overall, marks the required "read aloud" task complete (pass
+-- count / lesson_passed stamp is owned by af_update_tasks_required).
 -- Returns how many clips were scored.
 
 CREATE OR REPLACE FUNCTION af_score_reading_audio(p_scores jsonb)
@@ -141,8 +141,8 @@ BEGIN
               GREATEST(v_sum_total - v_sum_correct, 0),
               v_sum_total
             );
-            -- Ensure stamp even if required_tasks was missing the title fields.
-            PERFORM af_mark_lesson_passed(v_profile, 'readAloud', v_url);
+            -- Pass count / lesson stamp is handled inside af_update_tasks_required
+            -- on incomplete→complete only (needs 2 kid completions for the same content).
           END LOOP;
 
           -- Also complete from user_data titles when schedule titles differ.

@@ -65,8 +65,10 @@ BEGIN
     last_updated = (NOW() AT TIME ZONE 'America/Toronto')
   WHERE profile = p_profile;
 
-  -- Lesson-gated launches stay complete across daily resets until content changes.
-  IF new_status = 'complete' THEN
+  -- Lesson-gated launches: count each incomplete→complete toward 2 passes, then
+  -- stay complete across daily resets until FamilyChecker/Grok changes content.
+  IF new_status = 'complete'
+     AND (old_status IS NULL OR old_status IS DISTINCT FROM 'complete') THEN
     v_launch := COALESCE(new_task->>'launch', existing->>'launch');
     v_url := COALESCE(new_task->>'url', existing->>'url');
     IF v_launch IN ('readAloud', 'ufliWordChains', 'ufliIrregularWords')

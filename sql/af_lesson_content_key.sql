@@ -1,9 +1,9 @@
 -- Content fingerprint for lesson-gated required tasks.
--- When the kid passes a lesson, af_update_tasks_required stores this key in
--- user_data.game_indices under lesson_passed_<launch>. Daily reset / config
--- merge restores status=complete while the key still matches. FamilyChecker
--- reupload (new file=, new reading_passages, or new chore sentence) changes
--- the key so the task comes back.
+-- After 2 completions on the same fingerprint, af_mark_lesson_passed stores
+-- this key in user_data.game_indices under lesson_passed_<launch>. Daily reset
+-- / config merge restores status=complete while the key still matches.
+-- FamilyChecker/Grok reupload (new file=, new reading_passages, or new chore
+-- sentence) changes the key so the task comes back.
 
 CREATE OR REPLACE FUNCTION af_lesson_content_key(
   p_profile text,

@@ -90,9 +90,24 @@
     return map;
   }
 
+  function isLessonGated(launch) {
+    const name = String(launch || "");
+    return name === "readAloud"
+      || name === "ufliWordChains"
+      || name === "ufliIrregularWords"
+      || name.indexOf("choreUfliSentence") === 0;
+  }
+
   function renderSection(container, tasks, doneMap, copyState) {
     container.innerHTML = "";
-    const visible = (tasks || []).filter(function (task) { return kind(task) !== "skip"; });
+    // UFLI / read-aloud lessons disappear from Required after 2 completions
+    // until Grok uploads new content (status stays complete via lesson_passed_*).
+    const visible = (tasks || []).filter(function (task) {
+      if (kind(task) === "skip") return false;
+      const title = task.title || task.launch;
+      if (doneMap[title] === true && isLessonGated(task.launch)) return false;
+      return true;
+    });
     if (!visible.length) {
       container.textContent = "No games for this profile today.";
       return;
