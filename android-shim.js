@@ -110,6 +110,15 @@
     closeActivity: function () {
       window.Android.closeGame();
     },
+    openUrl: function (url) {
+      window.open(String(url || ""), "_blank", "noopener,noreferrer");
+    },
+    openChrome: function (url) {
+      window.Android.openUrl(url);
+    },
+    openAppOrUrl: function (packageName, url) {
+      window.Android.openUrl(url);
+    },
     openCamera: function (successName, errorName) {
       const ok = window[successName];
       const fail = window[errorName];

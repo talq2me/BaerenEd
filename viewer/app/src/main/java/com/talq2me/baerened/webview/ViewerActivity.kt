@@ -2,6 +2,8 @@ package com.talq2me.baerened.webview
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.media.AudioManager
@@ -291,6 +293,43 @@ class ViewerActivity : Activity() {
         }
     }
 
+    private fun openExternalUrl(url: String, preferChrome: Boolean) {
+        val uri = runCatching { Uri.parse(url) }.getOrNull()
+        if (uri == null || uri.scheme.isNullOrBlank()) {
+            Toast.makeText(this, R.string.external_open_failed, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val intent = Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (preferChrome) {
+            intent.setPackage(CHROME_PACKAGE)
+            try {
+                startActivity(intent)
+                return
+            } catch (_: ActivityNotFoundException) {
+                intent.setPackage(null)
+            }
+        }
+        try {
+            startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            Log.w(TAG, "No browser for $url", e)
+            Toast.makeText(this, R.string.external_open_failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun openInstalledApp(packageName: String): Boolean {
+        if (packageName.isBlank()) return false
+        val launch = packageManager.getLaunchIntentForPackage(packageName) ?: return false
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return try {
+            startActivity(launch)
+            true
+        } catch (e: ActivityNotFoundException) {
+            Log.w(TAG, "Could not launch $packageName", e)
+            false
+        }
+    }
+
     private inner class PageBridge {
         @JavascriptInterface
         fun readText(text: String, lang: String) {
@@ -311,11 +350,37 @@ class ViewerActivity : Activity() {
             val utteranceId = "tts_callback_${System.currentTimeMillis()}"
             engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
         }
+
+        /** Open a URL in the system browser (any default handler). */
+        @JavascriptInterface
+        fun openUrl(url: String) {
+            runOnUiThread { openExternalUrl(url, preferChrome = false) }
+        }
+
+        /** Prefer Chrome; fall back to the default browser. */
+        @JavascriptInterface
+        fun openChrome(url: String) {
+            runOnUiThread { openExternalUrl(url, preferChrome = true) }
+        }
+
+        /**
+         * Try launching an installed app by package name; if missing, open [url] in Chrome.
+         * Used for Boukili (`ca.boukili.app`) and similar edu sites that work poorly in WebView.
+         */
+        @JavascriptInterface
+        fun openAppOrUrl(packageName: String, url: String) {
+            runOnUiThread {
+                if (!openInstalledApp(packageName)) {
+                    openExternalUrl(url, preferChrome = true)
+                }
+            }
+        }
     }
 
     companion object {
         private const val TAG = "BaerenEdWeb"
         private const val ALLOWED_HOST = "talq2me.github.io"
+        private const val CHROME_PACKAGE = "com.android.chrome"
         private const val REQUEST_MEDIA = 41
         private const val REQUEST_FILE = 42
     }

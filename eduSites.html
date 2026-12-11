@@ -56,18 +56,42 @@
         status.textContent = msg || "";
       }
 
-      function openSite(url) {
-        const href = String(url || "").trim();
+      // Sites that load poorly in WebView: try the installed app, else Chrome.
+      const EXTERNAL_APPS = {
+        boukili: "ca.boukili.app"
+      };
+
+      function appPackageForSite(site) {
+        const kind = String((site && site.verify_kind) || "").toLowerCase();
+        if (EXTERNAL_APPS[kind]) return EXTERNAL_APPS[kind];
+        const href = String((site && site.url) || "").toLowerCase();
+        if (href.indexOf("boukili") >= 0) return EXTERNAL_APPS.boukili;
+        return "";
+      }
+
+      function openSite(siteOrUrl) {
+        const site = (siteOrUrl && typeof siteOrUrl === "object")
+          ? siteOrUrl
+          : { url: siteOrUrl };
+        const href = String(site.url || "").trim();
         if (!href) return;
-        if (window.Android && typeof window.Android.openUrl === "function") {
+        const pkg = appPackageForSite(site);
+        if (window.Android && typeof window.Android.openAppOrUrl === "function" && pkg) {
           try {
-            window.Android.openUrl(href);
+            window.Android.openAppOrUrl(pkg, href);
             return;
           } catch (e) {}
         }
+        // Prefer real Chrome / system browser over WebView for edu sites.
         if (window.Android && typeof window.Android.openChrome === "function") {
           try {
             window.Android.openChrome(href);
+            return;
+          } catch (e) {}
+        }
+        if (window.Android && typeof window.Android.openUrl === "function") {
+          try {
+            window.Android.openUrl(href);
             return;
           } catch (e) {}
         }
@@ -123,7 +147,7 @@
             openBtn.className = "open";
             openBtn.textContent = "Open";
             openBtn.addEventListener("click", function () {
-              openSite(site.url);
+              openSite(site);
             });
             row.appendChild(openBtn);
           }
