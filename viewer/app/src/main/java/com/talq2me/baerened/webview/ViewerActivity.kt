@@ -319,7 +319,12 @@ class ViewerActivity : Activity() {
 
     private fun openInstalledApp(packageName: String): Boolean {
         if (packageName.isBlank()) return false
-        val launch = packageManager.getLaunchIntentForPackage(packageName) ?: return false
+        val launch = packageManager.getLaunchIntentForPackage(packageName)
+            ?: Intent(Intent.ACTION_MAIN).apply {
+                addCategory(Intent.CATEGORY_LAUNCHER)
+                setPackage(packageName)
+            }.takeIf { packageManager.resolveActivity(it, 0) != null }
+            ?: return false
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         return try {
             startActivity(launch)
