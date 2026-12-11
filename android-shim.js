@@ -70,6 +70,7 @@
         if (!task.freeze && task.launch && idx >= 0) jobs.push(Baeren.saveGameIndex(task.launch, idx));
       }
       Promise.all(jobs).then(function () {
+        if (task.stayOpen) return;
         if (window.parent && window.parent !== window) {
           window.parent.postMessage({ type: "baerenDone", title: taskTitle() }, "*");
         }

@@ -33,7 +33,9 @@
       section: params.get("section") || "optional",
       stars: params.get("stars"),
       launch: params.get("launch") || "",
-      freeze: params.get("freeze") === "1"
+      freeze: params.get("freeze") === "1",
+      // Read aloud marks complete on submit but waits for Close to leave the screen.
+      stayOpen: /readAloud\.html/i.test(src)
     };
     const section = String(task.section || "");
     const defaultBack = (section === "optional" || section === "practice")

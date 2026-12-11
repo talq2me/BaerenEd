@@ -396,9 +396,6 @@
             if (window.Android && typeof window.Android.closeActivity === 'function') {
                 try { window.Android.closeActivity(); return; } catch (e) {}
             }
-            if (window.Android && typeof window.Android.gameCompleted === 'function') {
-                try { window.Android.gameCompleted(1, 0); return; } catch (e) {}
-            }
             if (window.parent && window.parent !== window) {
                 window.parent.postMessage({ type: 'baerenClose' }, '*');
                 return;
@@ -406,19 +403,30 @@
             showMessage('All done. Use Back to return to your tasks.', 'success');
         }
 
-        // Mark complete after uploads, then wait for Close (do not auto-leave).
+        // Complete as soon as the last clip is submitted (same as UFLI sentence chores).
+        // stayOpen on the play shell keeps this screen up until Close.
         function finishTask() {
             document.getElementById('progress').textContent = 'All done for today';
             document.getElementById('passage').textContent = 'You read every sentence.';
             hideRecorderUi();
             document.getElementById('closeBtn').classList.remove('hidden');
             showMessage('Recording submitted! Tap Close when you are ready.', 'success');
-            markTaskComplete().then(function () {
-                setBusy(false);
-            }).catch(function (err) {
-                setBusy(false);
-                showMessage('Saved, but the task may still show incomplete: ' + (err && err.message ? err.message : err), 'error');
-            });
+            setBusy(false);
+
+            var completed = false;
+            if (window.Android && typeof window.Android.gameCompleted === 'function') {
+                try {
+                    window.Android.gameCompleted(1, 0);
+                    completed = true;
+                } catch (e) {
+                    console.warn(e);
+                }
+            }
+            if (!completed) {
+                markTaskComplete().catch(function (err) {
+                    showMessage('Saved, but the task may still show incomplete: ' + (err && err.message ? err.message : err), 'error');
+                });
+            }
         }
 
         function finishAfterUploads() {
