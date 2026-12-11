@@ -128,7 +128,8 @@
       sources.forEach(function (src) {
         const img = document.createElement("img");
         img.alt = "";
-        if (sources.length === 1 && /\/review\//i.test(String(src))) img.className = "diagram";
+        // Single question images (Beaver, NorthStar, reviews) should fill available space.
+        if (sources.length === 1) img.className = "diagram";
         const pngUrl = Baeren.assetUrl(src);
         const webpUrl = pngUrl.replace(/\.png$/i, ".webp");
         img.src = webpUrl === pngUrl ? pngUrl : webpUrl;

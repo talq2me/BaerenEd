@@ -6,24 +6,60 @@
   <title>Daily Review</title>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, sans-serif; background: #f4f7fb; color: #1c2430; }
-    .top { display: flex; gap: 16px; align-items: center; padding: 14px 18px; background: #1b3a4b; color: #fff; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      background: #f4f7fb;
+      color: #1c2430;
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+    }
+    .top { display: flex; gap: 16px; align-items: center; padding: 14px 18px; background: #1b3a4b; color: #fff; flex-shrink: 0; }
     .top h1 { margin: 0; font-size: 1.25rem; flex: 1; }
     .meta { opacity: .9; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .quiz { max-width: 800px; margin: 0 auto; padding: 16px 16px 28px; }
+    .quiz {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: min(1100px, 100%);
+      margin: 0 auto;
+      padding: 12px 16px 20px;
+      min-height: 0;
+    }
     .prompt, .question { font-size: 1.25rem; line-height: 1.35; margin: 0 0 8px; }
     .built { min-height: 1.4rem; font-weight: 700; margin: 8px 0; }
     .typed { width: 100%; font: inherit; font-size: 1.2rem; padding: 12px; border: 1px solid #c5d0db; border-radius: 12px; margin: 8px 0; }
-    .choices { display: grid; gap: 10px; margin-top: 4px; }
+    .choices { display: grid; gap: 10px; margin-top: 4px; flex-shrink: 0; }
     .choices button {
       font: inherit; border: 0; border-radius: 12px; padding: 12px 16px; cursor: pointer;
       background: #fff; min-height: 52px; font-size: 1.15rem; text-align: left; width: 100%;
       box-shadow: 0 1px 3px rgba(0,0,0,.08);
     }
     .choices button:disabled { opacity: .45; }
-    .images { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 4px 0 16px; }
-    .images img { max-width: 100%; max-height: min(58vh, 560px); object-fit: contain; background: #fff; border-radius: 12px; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; padding-top: 14px; border-top: 1px solid #d5dee8; }
+    .images {
+      flex: 1 1 auto;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      margin: 4px 0 12px;
+      min-height: min(55vh, 640px);
+      width: 100%;
+    }
+    .images img {
+      width: 100%;
+      height: auto;
+      max-width: 100%;
+      max-height: min(72vh, 900px);
+      object-fit: contain;
+      background: #fff;
+      border-radius: 12px;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; padding-top: 12px; border-top: 1px solid #d5dee8; flex-shrink: 0; }
     .row button {
       font: inherit; border: 0; border-radius: 12px; padding: 12px 16px; cursor: pointer;
       background: #1b3a4b; color: #fff;
@@ -270,7 +306,9 @@
             });
           }
           document.getElementById("msg").textContent = ok ? "Correct — done for today." : "Saved.";
-          setTimeout(function () { location.href = "../../../../../index.html"; }, 900);
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: "baerenDone", title: title }, "*");
+          }
         } catch (err) {
           finished = false;
           document.getElementById("msg").textContent = err.message || String(err);
