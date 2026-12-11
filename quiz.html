@@ -8,7 +8,7 @@
 </head>
 <body>
   <header class="top">
-    <a href="index.html">Back</a>
+    <a href="map.html?map=required" id="backLink">Back</a>
     <h1 id="title">Quiz</h1>
     <span id="profileLabel" class="profile-label"></span>
     <span id="score"></span>
@@ -37,6 +37,12 @@
     const stars = params.get("stars");
     const throughAll = params.get("through") === "all";
     let need = Math.max(1, parseInt(params.get("questions") || "5", 10) || 5);
+    const defaultBack = (section === "optional" || section === "practice")
+      ? "map.html?map=practice"
+      : "map.html?map=required";
+    const rawBack = params.get("back") || defaultBack;
+    const back = /^map\.html(\?|$)/.test(rawBack) || rawBack === "index.html" ? rawBack : defaultBack;
+    document.getElementById("backLink").href = back;
     document.getElementById("title").textContent = title;
 
     let questions = [];
@@ -194,7 +200,7 @@
           });
         }
         document.getElementById("msg").textContent = "Done.";
-        setTimeout(function () { location.href = "index.html"; }, 700);
+        setTimeout(function () { location.href = back; }, 700);
       } catch (err) {
         document.getElementById("msg").textContent = err.message || String(err);
       }

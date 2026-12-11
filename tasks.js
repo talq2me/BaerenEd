@@ -24,12 +24,20 @@
     return "skip";
   }
 
+  function listBack(section) {
+    const sec = String(section || "");
+    if (sec === "optional" || sec === "practice") return "map.html?map=practice";
+    return "map.html?map=required";
+  }
+
   function openTask(task, section) {
+    const back = listBack(section || task.section);
     const q = new URLSearchParams({
       title: task.title || task.launch || "Game",
       section: section,
       stars: task.stars == null ? "" : String(task.stars),
-      launch: task.launch || ""
+      launch: task.launch || "",
+      back: back
     });
     const how = kind(task);
     if (how === "html") {

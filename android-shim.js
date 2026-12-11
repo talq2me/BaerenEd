@@ -106,6 +106,9 @@
         window.parent.postMessage({ type: "baerenClose" }, "*");
       }
     },
+    closeActivity: function () {
+      window.Android.closeGame();
+    },
     openCamera: function (successName, errorName) {
       const ok = window[successName];
       const fail = window[errorName];

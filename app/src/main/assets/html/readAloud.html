@@ -105,6 +105,7 @@
         <div class="audio-actions" id="actions">
             <button class="record-button" id="recordBtn" onclick="toggleRecord()">Record</button>
             <button class="green-button hidden" id="doneBtn" onclick="submitAudio()">Done</button>
+            <button class="green-button hidden" id="closeBtn" onclick="closeScreen()">Close</button>
         </div>
         <div class="recorder-panel" id="recorderPanel">
             <div class="timer idle" id="timerDisplay">0:00</div>
@@ -362,29 +363,62 @@
             document.getElementById('recorderPanel').classList.add('hidden');
         }
 
-        // Complete on submit like UFLI sentence chores (choreAudio.html). Whisper still
-        // scores the clips for parents; it should not leave the required task stuck.
+        function taskMeta() {
+            const t = window.BAEREN_TASK || {};
+            return {
+                title: t.title || 'Read aloud',
+                section: t.section || 'required',
+                stars: t.stars == null || t.stars === '' ? null : Number(t.stars)
+            };
+        }
+
+        function markTaskComplete() {
+            const meta = taskMeta();
+            if (window.Baeren && typeof Baeren.completeTask === 'function' && Baeren.hasDb && Baeren.hasDb()) {
+                return Baeren.completeTask({
+                    title: meta.title,
+                    section: meta.section,
+                    stars: meta.stars,
+                    correct: 1,
+                    incorrect: 0,
+                    questionsAnswered: 1
+                });
+            }
+            return Promise.resolve();
+        }
+
+        function closeScreen() {
+            setBusy(false);
+            if (window.Android && window.Android.__baerenShim && typeof window.Android.closeGame === 'function') {
+                window.Android.closeGame();
+                return;
+            }
+            if (window.Android && typeof window.Android.closeActivity === 'function') {
+                try { window.Android.closeActivity(); return; } catch (e) {}
+            }
+            if (window.Android && typeof window.Android.gameCompleted === 'function') {
+                try { window.Android.gameCompleted(1, 0); return; } catch (e) {}
+            }
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: 'baerenClose' }, '*');
+                return;
+            }
+            showMessage('All done. Use Back to return to your tasks.', 'success');
+        }
+
+        // Mark complete after uploads, then wait for Close (do not auto-leave).
         function finishTask() {
             document.getElementById('progress').textContent = 'All done for today';
             document.getElementById('passage').textContent = 'You read every sentence.';
             hideRecorderUi();
-            showMessage('Recording submitted! Parent will review.', 'success');
-            if (window.Android && typeof window.Android.gameCompleted === 'function') {
-                try {
-                    window.Android.gameCompleted(1, 0);
-                } catch (e) {
-                    setBusy(false);
-                    showMessage('Saved but could not finish the task: ' + e.message, 'error');
-                }
-            } else {
+            document.getElementById('closeBtn').classList.remove('hidden');
+            showMessage('Recording submitted! Tap Close when you are ready.', 'success');
+            markTaskComplete().then(function () {
                 setBusy(false);
-                showMessage('Recording saved. Close this screen when ready.', 'success');
-            }
-            if (window.Android && typeof window.Android.closeActivity === 'function') {
-                try {
-                    setTimeout(function () { window.Android.closeActivity(); }, 1200);
-                } catch (e) {}
-            }
+            }).catch(function (err) {
+                setBusy(false);
+                showMessage('Saved, but the task may still show incomplete: ' + (err && err.message ? err.message : err), 'error');
+            });
         }
 
         function finishAfterUploads() {

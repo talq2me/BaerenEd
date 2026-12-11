@@ -36,7 +36,10 @@
       || /french/i.test(file) || /french/i.test(title);
     const lang = french ? "fr" : "eng";
     document.getElementById("title").textContent = title;
-    if (next === "xtra") document.getElementById("back").href = "map.html?map=required";
+    document.getElementById("back").href = params.get("back")
+      || ((params.get("section") === "optional" || params.get("section") === "practice")
+        ? "map.html?map=practice"
+        : "map.html?map=required");
 
     function choose(mode) {
       if (mode === "jumble") {

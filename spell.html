@@ -34,7 +34,7 @@
 </head>
 <body>
   <header class="top">
-    <a href="index.html">Back</a>
+    <a href="map.html?map=required" id="backLink">Back</a>
     <h1 id="title">Spelling</h1>
     <span id="profileLabel" class="profile-label"></span>
     <span id="score"></span>
@@ -59,6 +59,12 @@
     const stars = params.get("stars");
     const launch = params.get("launch") || "spellingOCR";
     const cap = Math.max(0, parseInt(params.get("questions") || "0", 10) || 0);
+    const defaultBack = (section === "optional" || section === "practice")
+      ? "map.html?map=practice"
+      : "map.html?map=required";
+    const rawBack = params.get("back") || defaultBack;
+    const back = /^map\.html(\?|$)/.test(rawBack) || rawBack === "index.html" ? rawBack : defaultBack;
+    document.getElementById("backLink").href = back;
     const french = /french/i.test(file) || /french/i.test(title);
     const gameName = french ? "FrSpellingOCR" : "EngSpellingOCR";
     const locale = french ? "fr-FR" : "en-US";
@@ -264,7 +270,7 @@
         questionsAnswered: words.length
       });
       document.getElementById("msg").textContent = "Done.";
-      setTimeout(function () { location.href = "index.html"; }, 700);
+      setTimeout(function () { location.href = back; }, 700);
     }
 
     document.getElementById("clearBtn").addEventListener("click", function () {

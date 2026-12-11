@@ -14,7 +14,7 @@
   </style>
 </head>
 <body>
-  <div id="bar"><a href="index.html">Back</a><span id="profileLabel" class="profile-label"></span><span id="label"></span></div>
+    <div id="bar"><a id="backLink" href="map.html?map=required">Back</a><span id="profileLabel" class="profile-label"></span><span id="label"></span></div>
   <iframe id="frame" title="Game" allow="camera; microphone"></iframe>
   <p id="err" hidden></p>
   <script src="baeren.js"></script>
@@ -35,6 +35,13 @@
       launch: params.get("launch") || "",
       freeze: params.get("freeze") === "1"
     };
+    const section = String(task.section || "");
+    const defaultBack = (section === "optional" || section === "practice")
+      ? "map.html?map=practice"
+      : "map.html?map=required";
+    const rawBack = params.get("back") || defaultBack;
+    const back = /^map\.html(\?|$)/.test(rawBack) || rawBack === "index.html" ? rawBack : defaultBack;
+    document.getElementById("backLink").href = back;
     document.getElementById("label").textContent = task.title;
 
     function localSrc(url) {
@@ -66,7 +73,7 @@
 
     window.addEventListener("message", function (ev) {
       if (!ev.data) return;
-      if (ev.data.type === "baerenDone" || ev.data.type === "baerenClose") location.href = "index.html";
+      if (ev.data.type === "baerenDone" || ev.data.type === "baerenClose") location.href = back;
     });
 
     (async function () {
