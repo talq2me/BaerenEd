@@ -46,6 +46,7 @@
       const doneBtn = document.getElementById("doneBtn");
       const status = document.getElementById("status");
       const hint = document.getElementById("hint");
+      let submittedToday = false;
 
       function profile() {
         return Baeren.cfg().profile;
@@ -76,12 +77,13 @@
       function render(payload) {
         list.innerHTML = "";
         const sites = (payload && payload.sites) || [];
+        if (payload && payload.webhook_sent) submittedToday = true;
         if (!sites.length) {
           hint.textContent = "No edu sites are scheduled today.";
           doneBtn.disabled = true;
           return;
         }
-        if (payload.webhook_sent) {
+        if (submittedToday || payload.webhook_sent) {
           hint.textContent = "Already sent for checking today. You can still update checkmarks.";
         } else {
           hint.textContent = "Check each site when you finish it. Open opens the site. Close anytime and come back. When all are checked, tap All done.";
@@ -127,7 +129,8 @@
           }
           list.appendChild(row);
         });
-        doneBtn.disabled = !payload.can_confirm;
+        // Once All done has been sent, keep it disabled so kids cannot spam it.
+        doneBtn.disabled = submittedToday || !payload.can_confirm;
       }
 
       document.getElementById("closeBtn").addEventListener("click", function () {
@@ -136,13 +139,16 @@
       });
 
       doneBtn.addEventListener("click", function () {
+        if (submittedToday || doneBtn.disabled) return;
         if (!window.confirm("Are you sure you completed all sites' work?")) return;
         doneBtn.disabled = true;
         setStatus("Sending…");
         Baeren.rpc("af_confirm_edu_sites_all_done", { p_profile: profile() })
           .then(function (res) {
+            submittedToday = true;
             setStatus(res && res.enqueued ? "Sent for checking!" : "Already submitted today.");
             render(res || {});
+            doneBtn.disabled = true;
           })
           .catch(function (err) {
             doneBtn.disabled = false;
