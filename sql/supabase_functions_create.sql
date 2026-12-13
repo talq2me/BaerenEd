@@ -3633,7 +3633,7 @@ GRANT EXECUTE ON FUNCTION af_get_required_progress_today(text) TO anon, authenti
 -- FILE: af_edu_site_resolve_goal_params.sql
 -- -----------------------------------------------------------------------------
 -- Resolve verify_params (+ site defaults) into metric / target / value_mode / compare.
--- compare: gte (need at least target) | lte (need at most target, e.g. Anton incomplete=0)
+-- compare: gte (need at least target, e.g. Anton exercises >= 3) | lte (need at most target, e.g. Anton incomplete=0)
 -- Used by af_eval_edu_site_goal.
 
 CREATE OR REPLACE FUNCTION af_edu_site_resolve_goal_params(
@@ -3683,6 +3683,12 @@ BEGIN
     v_metric := COALESCE(v_metric, 'incomplete');
     v_target := (v_params->>'max_incomplete')::numeric;
     v_compare := COALESCE(v_compare, 'lte');
+    v_mode := COALESCE(v_mode, 'daily');
+  END IF;
+  IF v_target IS NULL AND v_params ? 'min_exercises' AND (v_params->>'min_exercises') ~ '^-?[0-9]+(\.[0-9]+)?$' THEN
+    v_metric := COALESCE(v_metric, 'exercises');
+    v_target := (v_params->>'min_exercises')::numeric;
+    v_compare := COALESCE(v_compare, 'gte');
     v_mode := COALESCE(v_mode, 'daily');
   END IF;
 
@@ -3805,7 +3811,8 @@ BEGIN
     END IF;
     v_mode := COALESCE(v_mode, 'cumulative');
   ELSIF v_kind = 'anton' THEN
-    -- Daily count of incomplete exercises (goal: incomplete <= 0).
+    -- incomplete: exercises still left (often goal incomplete <= 0).
+    -- exercises: exercises finished today (goal exercises >= target, e.g. 3).
     v_metrics := jsonb_strip_nulls(jsonb_build_object(
       'incomplete', CASE
         WHEN (v_raw->>'incomplete') ~ '^-?[0-9]+(\.[0-9]+)?$' THEN (v_raw->>'incomplete')::numeric
@@ -3813,10 +3820,24 @@ BEGIN
         WHEN (v_raw->>'incomplete_exercises') ~ '^-?[0-9]+(\.[0-9]+)?$' THEN (v_raw->>'incomplete_exercises')::numeric
         WHEN (v_in->>'incomplete_exercises') ~ '^-?[0-9]+(\.[0-9]+)?$' THEN (v_in->>'incomplete_exercises')::numeric
         ELSE NULL
+      END,
+      'exercises', CASE
+        WHEN (v_raw->>'exercises') ~ '^-?[0-9]+(\.[0-9]+)?$' THEN (v_raw->>'exercises')::numeric
+        WHEN (v_in->>'exercises') ~ '^-?[0-9]+(\.[0-9]+)?$' THEN (v_in->>'exercises')::numeric
+        WHEN (v_raw->>'completed_exercises') ~ '^-?[0-9]+(\.[0-9]+)?$' THEN (v_raw->>'completed_exercises')::numeric
+        WHEN (v_in->>'completed_exercises') ~ '^-?[0-9]+(\.[0-9]+)?$' THEN (v_in->>'completed_exercises')::numeric
+        WHEN (v_raw->>'exercises_done') ~ '^-?[0-9]+(\.[0-9]+)?$' THEN (v_raw->>'exercises_done')::numeric
+        WHEN (v_in->>'exercises_done') ~ '^-?[0-9]+(\.[0-9]+)?$' THEN (v_in->>'exercises_done')::numeric
+        WHEN (v_raw->>'exercises_completed') ~ '^-?[0-9]+(\.[0-9]+)?$' THEN (v_raw->>'exercises_completed')::numeric
+        WHEN (v_in->>'exercises_completed') ~ '^-?[0-9]+(\.[0-9]+)?$' THEN (v_in->>'exercises_completed')::numeric
+        ELSE NULL
       END
     ));
+    -- Keep a finished-count even when incomplete is also present; extracted keys win.
     IF v_metrics = '{}'::jsonb AND v_in <> '{}'::jsonb THEN
       v_metrics := v_in;
+    ELSIF v_in <> '{}'::jsonb THEN
+      v_metrics := v_in || v_metrics;
     END IF;
     v_mode := COALESCE(v_mode, 'daily');
   ELSE
