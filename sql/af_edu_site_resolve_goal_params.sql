@@ -1,5 +1,5 @@
 -- Resolve verify_params (+ site defaults) into metric / target / value_mode / compare.
--- compare: gte (need at least target) | lte (need at most target, e.g. Anton incomplete=0)
+-- compare: gte (need at least target, e.g. Anton exercises >= 3) | lte (need at most target, e.g. Anton incomplete=0)
 -- Used by af_eval_edu_site_goal.
 
 CREATE OR REPLACE FUNCTION af_edu_site_resolve_goal_params(
@@ -49,6 +49,12 @@ BEGIN
     v_metric := COALESCE(v_metric, 'incomplete');
     v_target := (v_params->>'max_incomplete')::numeric;
     v_compare := COALESCE(v_compare, 'lte');
+    v_mode := COALESCE(v_mode, 'daily');
+  END IF;
+  IF v_target IS NULL AND v_params ? 'min_exercises' AND (v_params->>'min_exercises') ~ '^-?[0-9]+(\.[0-9]+)?$' THEN
+    v_metric := COALESCE(v_metric, 'exercises');
+    v_target := (v_params->>'min_exercises')::numeric;
+    v_compare := COALESCE(v_compare, 'gte');
     v_mode := COALESCE(v_mode, 'daily');
   END IF;
 
