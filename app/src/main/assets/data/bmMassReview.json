@@ -1,0 +1,475 @@
+[
+ {
+  "prompt": {
+   "text": "Find the following mass in kilograms:",
+   "lang": "eng",
+   "displayText": true
+  },
+  "question": {
+   "text": "A mini-van: 2.5 t = ______ kg",
+   "lang": "eng",
+   "displayText": true
+  },
+  "response": "type",
+  "correctChoices": [
+   "2500",
+   "2,500",
+   "2500 kg",
+   "2,500 kg",
+   "2500kg"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Find the following mass in kilograms:",
+   "lang": "eng",
+   "displayText": true
+  },
+  "question": {
+   "text": "A full garbage truck: 20 t = ______ kg",
+   "lang": "eng",
+   "displayText": true
+  },
+  "correctChoices": [
+   "20 000 kg"
+  ],
+  "extraChoices": [
+   "2 000 kg",
+   "200 kg",
+   "200 000 kg"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Find the following mass in kilograms:",
+   "lang": "eng",
+   "displayText": true
+  },
+  "question": {
+   "text": "An iPad: 600 g = ______ kg",
+   "lang": "eng",
+   "displayText": true
+  },
+  "correctChoices": [
+   "0.6 kg"
+  ],
+  "extraChoices": [
+   "6 kg",
+   "0.06 kg",
+   "60 kg"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Find the following mass in grams:",
+   "lang": "eng",
+   "displayText": true
+  },
+  "question": {
+   "text": "A chimpanzee: 30 kg = ______ g",
+   "lang": "eng",
+   "displayText": true
+  },
+  "response": "type",
+  "correctChoices": [
+   "30000",
+   "30,000",
+   "30 000",
+   "30000 g",
+   "30,000 g",
+   "30000g"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Find the following mass in grams:",
+   "lang": "eng",
+   "displayText": true
+  },
+  "question": {
+   "text": "A paper clip: 1 mg = ______ g",
+   "lang": "eng",
+   "displayText": true
+  },
+  "correctChoices": [
+   "0.001 g"
+  ],
+  "extraChoices": [
+   "0.01 g",
+   "0.1 g",
+   "1 000 g"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Find the following mass in grams:",
+   "lang": "eng",
+   "displayText": true
+  },
+  "question": {
+   "text": "An adult cat: 3 kg = ______ g",
+   "lang": "eng",
+   "displayText": true
+  },
+  "correctChoices": [
+   "3 000 g"
+  ],
+  "extraChoices": [
+   "300 g",
+   "30 000 g",
+   "30 g"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Fill in the blank:",
+   "lang": "eng",
+   "displayText": true
+  },
+  "question": {
+   "text": "1 t = ______ kg",
+   "lang": "eng",
+   "displayText": true
+  },
+  "correctChoices": [
+   "1000"
+  ],
+  "extraChoices": [
+   "100",
+   "10",
+   "10 000"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Fill in the blank:",
+   "lang": "eng",
+   "displayText": true
+  },
+  "question": {
+   "text": "To get from tonnes to kilograms, you ______ by 1000.",
+   "lang": "eng",
+   "displayText": true
+  },
+  "correctChoices": [
+   "multiply (x)"
+  ],
+  "extraChoices": [
+   "divide (÷)"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Fill in the blank:",
+   "lang": "eng",
+   "displayText": true
+  },
+  "question": {
+   "text": "1 g = ______ mg",
+   "lang": "eng",
+   "displayText": true
+  },
+  "correctChoices": [
+   "1000"
+  ],
+  "extraChoices": [
+   "100",
+   "10",
+   "10 000"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Fill in the blank:",
+   "lang": "eng",
+   "displayText": true
+  },
+  "question": {
+   "text": "To get from milligrams to grams, you ______ by 1000.",
+   "lang": "eng",
+   "displayText": true
+  },
+  "correctChoices": [
+   "divide (÷)"
+  ],
+  "extraChoices": [
+   "multiply (x)"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Fill in the blank:",
+   "lang": "eng",
+   "displayText": true
+  },
+  "question": {
+   "text": "1 kg = ______ g",
+   "lang": "eng",
+   "displayText": true
+  },
+  "correctChoices": [
+   "1000"
+  ],
+  "extraChoices": [
+   "100",
+   "10",
+   "10 000"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Fill in the blank:",
+   "lang": "eng",
+   "displayText": true
+  },
+  "question": {
+   "text": "To get from kilograms to grams, you ______ by 1000.",
+   "lang": "eng",
+   "displayText": true
+  },
+  "correctChoices": [
+   "multiply (x)"
+  ],
+  "extraChoices": [
+   "divide (÷)"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Convert the unit of mass:",
+   "lang": "eng",
+   "displayText": true
+  },
+  "question": {
+   "text": "0.22 kg = ______ g",
+   "lang": "eng",
+   "displayText": true
+  },
+  "correctChoices": [
+   "220 g"
+  ],
+  "extraChoices": [
+   "22 g",
+   "2 200 g",
+   "0.022 g"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Convert the unit of mass:",
+   "lang": "eng",
+   "displayText": true
+  },
+  "question": {
+   "text": "4.8 kg = ______ g",
+   "lang": "eng",
+   "displayText": true
+  },
+  "response": "type",
+  "correctChoices": [
+   "4800",
+   "4,800",
+   "4800 g",
+   "4,800 g",
+   "4800g"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Convert the unit of mass:",
+   "lang": "eng",
+   "displayText": true
+  },
+  "question": {
+   "text": "3 356 g = ______ kg",
+   "lang": "eng",
+   "displayText": true
+  },
+  "correctChoices": [
+   "3.356 kg"
+  ],
+  "extraChoices": [
+   "33.56 kg",
+   "0.3356 kg",
+   "335.6 kg"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Convert the unit of mass:",
+   "lang": "eng",
+   "displayText": true
+  },
+  "question": {
+   "text": "703.7 g = ______ kg",
+   "lang": "eng",
+   "displayText": true
+  },
+  "correctChoices": [
+   "0.7037 kg"
+  ],
+  "extraChoices": [
+   "7.037 kg",
+   "70.37 kg",
+   "0.07037 kg"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Convert the unit of mass:",
+   "lang": "eng",
+   "displayText": true
+  },
+  "question": {
+   "text": "96.7 g = ______ mg",
+   "lang": "eng",
+   "displayText": true
+  },
+  "correctChoices": [
+   "96 700 mg"
+  ],
+  "extraChoices": [
+   "9 670 mg",
+   "967 000 mg",
+   "0.0967 mg"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Convert the unit of mass:",
+   "lang": "eng",
+   "displayText": true
+  },
+  "question": {
+   "text": "365 kg = ______ t",
+   "lang": "eng",
+   "displayText": true
+  },
+  "correctChoices": [
+   "0.365 t"
+  ],
+  "extraChoices": [
+   "3.65 t",
+   "36.5 t",
+   "0.0365 t"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Convert the unit of mass:",
+   "lang": "eng",
+   "displayText": true
+  },
+  "question": {
+   "text": "8 009 mg = ______ g",
+   "lang": "eng",
+   "displayText": true
+  },
+  "correctChoices": [
+   "8.009 g"
+  ],
+  "extraChoices": [
+   "80.09 g",
+   "0.8009 g",
+   "800.9 g"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Convert the unit of mass:",
+   "lang": "eng",
+   "displayText": true
+  },
+  "question": {
+   "text": "125 kg = ______ t",
+   "lang": "eng",
+   "displayText": true
+  },
+  "correctChoices": [
+   "0.125 t"
+  ],
+  "extraChoices": [
+   "1.25 t",
+   "0.0125 t",
+   "12.5 t"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Convert the unit of mass:",
+   "lang": "eng",
+   "displayText": true
+  },
+  "question": {
+   "text": "0.40 t = ______ kg",
+   "lang": "eng",
+   "displayText": true
+  },
+  "correctChoices": [
+   "400 kg"
+  ],
+  "extraChoices": [
+   "40 kg",
+   "4 000 kg",
+   "0.0004 kg"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Convert the unit of mass:",
+   "lang": "eng",
+   "displayText": true
+  },
+  "question": {
+   "text": "0.004 t = ______ kg",
+   "lang": "eng",
+   "displayText": true
+  },
+  "response": "type",
+  "correctChoices": [
+   "4",
+   "4 kg",
+   "4kg"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Misty, a 4kg cat found Santa Paws’ big bag of cat nip! Santa Paws loaded the big bag onto his sleigh to deliver to all the good kitty cats of the village. Santa Paws is a 90kg man. The big bag of catnip has a mass of 25kg. The sleigh, loaded with the big bag of catnip, has a mass of 1.535t.",
+   "lang": "eng",
+   "displayText": true
+  },
+  "question": {
+   "text": "What was the mass of the full sleigh, in tonnes, as Santa Paws flew himself, Misty (who snuck onto the sleigh!), and the big bag of catnip to the village?",
+   "lang": "eng",
+   "displayText": true
+  },
+  "correctChoices": [
+   "1.629 t"
+  ],
+  "extraChoices": [
+   "1.535 t",
+   "1.654 t",
+   "1.543 t"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "The sleigh, loaded with the big bag of catnip (25 kg), has a mass of 1.535 t (1 535 kg).",
+   "lang": "eng",
+   "displayText": true
+  },
+  "question": {
+   "text": "What was the mass of the empty sleigh, in kilograms, once Santa Paws and Misty got out of the sleigh and completely unloaded the big bag of catnip?",
+   "lang": "eng",
+   "displayText": true
+  },
+  "response": "type",
+  "correctChoices": [
+   "1510",
+   "1,510",
+   "1510 kg",
+   "1,510 kg",
+   "1510kg"
+  ]
+ }
+]
