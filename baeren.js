@@ -185,6 +185,74 @@
     return stars;
   }
 
+  // Quiz answer detail lives in image_uploads, same table spelling photos and
+  // chore audio already use. The image column holds a JSON document. Each
+  // finished attempt is its own row so several tries in one day stay visible.
+  const QUIZ_ATTEMPT_KEY = "baerenQuizAttempts";
+
+  function torontoDateTime() {
+    const ymd = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Toronto",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).format(new Date());
+    const hms = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "America/Toronto",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23"
+    }).format(new Date());
+    const ms = String(Date.now() % 1000).padStart(3, "0");
+    return ymd + " " + hms.replace(/^24/, "00") + "." + ms;
+  }
+
+  function readQuizAttempts() {
+    try {
+      const rows = JSON.parse(localStorage.getItem(QUIZ_ATTEMPT_KEY) || "[]");
+      return Array.isArray(rows) ? rows : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function quizTaskKey(launch) {
+    const safe = String(launch || "quiz").replace(/[^A-Za-z0-9_]/g, "") || "quiz";
+    return "quizAttempt-" + safe + "-" + torontoDateTime().replace(/\D/g, "");
+  }
+
+  async function saveQuizAttempt(attempt) {
+    const launch = String((attempt && attempt.launch) || "quiz");
+    const taskKey = quizTaskKey(launch);
+    const payload = {
+      kind: "quizAttempt",
+      launch: launch,
+      title: (attempt && attempt.title) || launch,
+      section: (attempt && attempt.section) || "",
+      correct: Number(attempt && attempt.correct) || 0,
+      incorrect: Number(attempt && attempt.incorrect) || 0,
+      questions: Array.isArray(attempt && attempt.questions) ? attempt.questions : []
+    };
+    const row = {
+      task: taskKey,
+      profile: cfg().profile,
+      capture_date_time: torontoDateTime(),
+      image: JSON.stringify(payload)
+    };
+    const rows = readQuizAttempts().filter(function (item) { return item && item.task !== taskKey; });
+    rows.unshift(row);
+    localStorage.setItem(QUIZ_ATTEMPT_KEY, JSON.stringify(rows.slice(0, 40)));
+    if (hasDb() && isSignedIn()) {
+      await rpc("af_upsert_image_upload", {
+        p_profile: cfg().profile,
+        p_task: taskKey,
+        p_image: row.image
+      });
+    }
+    return taskKey;
+  }
+
   function voiceList() {
     const synth = global.speechSynthesis;
     const existing = synth.getVoices();
@@ -317,6 +385,8 @@
     loadGameIndex,
     saveGameIndex,
     completeTask,
+    readQuizAttempts,
+    saveQuizAttempt,
     speak,
     assetUrl
   };

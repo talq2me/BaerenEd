@@ -170,6 +170,13 @@
             flex: 0 0 auto;
         }
 
+        .parent-report {
+            margin-left: 8px;
+            color: #1d4e89;
+            font-weight: 700;
+            text-decoration: underline;
+        }
+
         .site-check-icon {
             display: inline-flex;
             align-items: center;
@@ -611,6 +618,18 @@
             if (row.webGame && row.url) return true;
             if (WEB_QUIZ[row.launch] || row.launch === 'spellingOCR' || row.launch === 'spellingOCRPaper' || WEB_LATER[row.launch]) return true;
             return false;
+        }
+
+        function taskScoreHtml(taskKey, task, answers, total) {
+            if (!(total > 0) || !answers || !answers.show) return '';
+            if (task && WEB_QUIZ[task.launch]) {
+                const href = 'quiz_detail.html?profile=' + encodeURIComponent(kid)
+                    + '&launch=' + encodeURIComponent(task.launch)
+                    + '&title=' + encodeURIComponent(taskKey);
+                return answers.correct + '/' + total
+                    + ' <a class="parent-report" href="' + href + '">parent report</a>';
+            }
+            return `   ${answers.correct} ✅   ${answers.incorrect} ❌`;
         }
 
         async function fetchWebAssignments() {
@@ -1253,8 +1272,6 @@
                     const task = requiredTasks[taskKey];
                     const isComplete = task && (task.status === 'complete' || task.completed === true);
                     const answers = SpellingOcrCounts.answerCounts(taskKey, task, requiredSpellingScores);
-                    const correct = answers.correct;
-                    const incorrect = answers.incorrect;
                     const questions = task?.questions || 0;
                     const isChore = isChoreRequiredTask(taskKey, task);
 
@@ -1262,7 +1279,7 @@
                     li.className = `task-item ${isComplete ? '' : 'incomplete'}`;
                     
                     const taskName = taskKey.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-                    const answerInfo = (!isChore && questions > 0 && answers.show) ? `   ${correct} ✅   ${incorrect} ❌` : '';
+                    const answerInfo = isChore ? '' : taskScoreHtml(taskKey, task, answers, questions);
                     const siteMark = siteVerifyMark(verifyKindForAssignment(taskKey, 'required'), task);
                     
                     li.innerHTML = `
@@ -1342,15 +1359,13 @@
                     const task = practiceTasks[taskKey];
                     const timesCompleted = task?.times_completed || 0;
                     const answers = SpellingOcrCounts.answerCounts(taskKey, task, practiceSpellingScores);
-                    const correct = answers.correct;
-                    const incorrect = answers.incorrect;
                     const questionsAnswered = task?.questions_answered || 0;
 
                     const li = document.createElement('li');
                     li.className = 'task-item';
                     
                     const taskName = taskKey.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-                    const answerInfo = (questionsAnswered > 0 && answers.show) ? `   ${correct} ✅   ${incorrect} ❌` : '';
+                    const answerInfo = taskScoreHtml(taskKey, task, answers, questionsAnswered);
                     const timesInfo = timesCompleted > 0 ? ` (Completed ${timesCompleted} time${timesCompleted > 1 ? 's' : ''})` : '';
                     
                     li.innerHTML = `

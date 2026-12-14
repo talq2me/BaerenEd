@@ -50,6 +50,7 @@
     let correctCount = 0;
     let incorrectCount = 0;
     let answers = [];
+    let attemptLog = [];
     let locked = false;
     let current = null;
 
@@ -95,6 +96,21 @@
       const parts = (choices || []).map(function (c) { return c.text; }).filter(Boolean);
       if (parts.some(function (text) { return foldAnswer(text) === got; })) return true;
       return parts.length > 1 && foldAnswer(parts.join(" ")) === got;
+    }
+
+    function questionText(q) {
+      const prompt = q && q.prompt && q.prompt.text ? String(q.prompt.text).trim() : "";
+      const question = q && q.question && q.question.text ? String(q.question.text).trim() : "";
+      if (prompt && question && prompt !== question) return prompt + "\n" + question;
+      if (question) return question;
+      if (prompt) return prompt;
+      return "Question";
+    }
+
+    function correctAnswerText(q, typedMode) {
+      const parts = ((q && q.correctChoices) || []).map(function (c) { return c.text; }).filter(Boolean);
+      if (!parts.length) return "";
+      return typedMode ? parts.join(" or ") : parts.join(" ");
     }
 
     function speakCurrent() {
@@ -189,6 +205,14 @@
       locked = true;
       document.getElementById("msg").textContent = "Saving…";
       try {
+        await Baeren.saveQuizAttempt({
+          launch: String(launch).replace(/\.json$/i, ""),
+          title: title,
+          section: section,
+          correct: correctCount,
+          incorrect: incorrectCount,
+          questions: attemptLog
+        });
         if (Baeren.hasDb()) {
           await Baeren.saveGameIndex(launch, index);
           await Baeren.completeTask({
@@ -244,6 +268,13 @@
       const ok = typedMode
         ? typedMatches(typedValue, current.correctChoices)
         : answers.length === expected.length && answers.every(function (a, i) { return a === expected[i]; });
+      const given = typedMode ? String(typedValue || "").trim() : answers.join(" ");
+      attemptLog.push({
+        question: questionText(current),
+        answer: given || "(no answer)",
+        correctAnswer: correctAnswerText(current, typedMode),
+        correct: ok
+      });
       if (ok) correctCount++; else incorrectCount++;
       index++;
       let wait = 600;
