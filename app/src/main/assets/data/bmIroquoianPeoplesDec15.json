@@ -11,12 +11,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "été"
+   {
+    "text": "été"
+   }
   ],
   "extraChoices": [
-   "hiver",
-   "automne",
-   "printemps"
+   {
+    "text": "hiver"
+   },
+   {
+    "text": "automne"
+   },
+   {
+    "text": "printemps"
+   }
   ]
  },
  {
@@ -31,12 +39,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "Agrandir le territoire iroquoien."
+   {
+    "text": "Agrandir le territoire iroquoien."
+   }
   ],
   "extraChoices": [
-   "Obtenir des produits rares.",
-   "Échanger les surplus.",
-   "Entretenir de bonnes relations entre les nations."
+   {
+    "text": "Obtenir des produits rares."
+   },
+   {
+    "text": "Échanger les surplus."
+   },
+   {
+    "text": "Entretenir de bonnes relations entre les nations."
+   }
   ]
  },
  {
@@ -51,12 +67,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "Les Iroquoiens"
+   {
+    "text": "Les Iroquoiens"
+   }
   ],
   "extraChoices": [
-   "Les Algonquiens",
-   "Les Européens",
-   "Les Vikings"
+   {
+    "text": "Les Algonquiens"
+   },
+   {
+    "text": "Les Européens"
+   },
+   {
+    "text": "Les Vikings"
+   }
   ]
  },
  {
@@ -71,12 +95,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "Les Algonquiens"
+   {
+    "text": "Les Algonquiens"
+   }
   ],
   "extraChoices": [
-   "Les Iroquoiens",
-   "Les Français",
-   "Les Égyptiens"
+   {
+    "text": "Les Iroquoiens"
+   },
+   {
+    "text": "Les Français"
+   },
+   {
+    "text": "Les Égyptiens"
+   }
   ]
  },
  {
@@ -91,12 +123,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "sentiers"
+   {
+    "text": "sentiers"
+   }
   ],
   "extraChoices": [
-   "rivières",
-   "routes",
-   "rails"
+   {
+    "text": "rivières"
+   },
+   {
+    "text": "routes"
+   },
+   {
+    "text": "rails"
+   }
   ]
  },
  {
@@ -111,12 +151,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "bouleau"
+   {
+    "text": "bouleau"
+   }
   ],
   "extraChoices": [
-   "sapin",
-   "chêne",
-   "pin"
+   {
+    "text": "sapin"
+   },
+   {
+    "text": "chêne"
+   },
+   {
+    "text": "pin"
+   }
   ]
  },
  {
@@ -131,12 +179,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "Le canot d'écorce d'orme"
+   {
+    "text": "Le canot d'écorce d'orme"
+   }
   ],
   "extraChoices": [
-   "Le canot d'écorce de bouleau",
-   "Le kayak en peau de phoque",
-   "Le voilier"
+   {
+    "text": "Le canot d'écorce de bouleau"
+   },
+   {
+    "text": "Le kayak en peau de phoque"
+   },
+   {
+    "text": "Le voilier"
+   }
   ]
  },
  {
@@ -152,10 +208,18 @@
   },
   "response": "type",
   "correctChoices": [
-   "raquette",
-   "la raquette",
-   "raquettes",
-   "les raquettes"
+   {
+    "text": "raquette"
+   },
+   {
+    "text": "la raquette"
+   },
+   {
+    "text": "raquettes"
+   },
+   {
+    "text": "les raquettes"
+   }
   ]
  },
  {
@@ -170,12 +234,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "Canot d'écorce de bouleau"
+   {
+    "text": "Canot d'écorce de bouleau"
+   }
   ],
   "extraChoices": [
-   "Toboggan",
-   "Raquettes",
-   "Canot d'écorce d'orme"
+   {
+    "text": "Toboggan"
+   },
+   {
+    "text": "Raquettes"
+   },
+   {
+    "text": "Canot d'écorce d'orme"
+   }
   ]
  },
  {
@@ -191,8 +263,12 @@
   },
   "response": "type",
   "correctChoices": [
-   "toboggan",
-   "le toboggan"
+   {
+    "text": "toboggan"
+   },
+   {
+    "text": "le toboggan"
+   }
   ]
  },
  {
@@ -207,12 +283,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "Le pagne"
+   {
+    "text": "Le pagne"
+   }
   ],
   "extraChoices": [
-   "La jambière",
-   "Le mocassin",
-   "La mitaine"
+   {
+    "text": "La jambière"
+   },
+   {
+    "text": "Le mocassin"
+   },
+   {
+    "text": "La mitaine"
+   }
   ]
  },
  {
@@ -227,12 +311,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "La jambière"
+   {
+    "text": "La jambière"
+   }
   ],
   "extraChoices": [
-   "Le mocassin",
-   "La tunique",
-   "La cape"
+   {
+    "text": "Le mocassin"
+   },
+   {
+    "text": "La tunique"
+   },
+   {
+    "text": "La cape"
+   }
   ]
  },
  {
@@ -248,8 +340,12 @@
   },
   "response": "type",
   "correctChoices": [
-   "tatouage",
-   "le tatouage"
+   {
+    "text": "tatouage"
+   },
+   {
+    "text": "le tatouage"
+   }
   ]
  },
  {
@@ -265,9 +361,15 @@
   },
   "response": "type",
   "correctChoices": [
-   "collier",
-   "un collier",
-   "le collier"
+   {
+    "text": "collier"
+   },
+   {
+    "text": "un collier"
+   },
+   {
+    "text": "le collier"
+   }
   ]
  },
  {
@@ -282,12 +384,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "Récolter des fruits et des légumes."
+   {
+    "text": "Récolter des fruits et des légumes."
+   }
   ],
   "extraChoices": [
-   "Cuire les aliments.",
-   "Rappeler des événements importants.",
-   "Chasser les mauvais esprits."
+   {
+    "text": "Cuire les aliments."
+   },
+   {
+    "text": "Rappeler des événements importants."
+   },
+   {
+    "text": "Chasser les mauvais esprits."
+   }
   ]
  },
  {
@@ -302,12 +412,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "Rappeler des événements importants."
+   {
+    "text": "Rappeler des événements importants."
+   }
   ],
   "extraChoices": [
-   "Récolter des fruits et des légumes.",
-   "Cuire les aliments.",
-   "Glisser sur la neige."
+   {
+    "text": "Récolter des fruits et des légumes."
+   },
+   {
+    "text": "Cuire les aliments."
+   },
+   {
+    "text": "Glisser sur la neige."
+   }
   ]
  },
  {
@@ -322,12 +440,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "Cuire les aliments."
+   {
+    "text": "Cuire les aliments."
+   }
   ],
   "extraChoices": [
-   "Rappeler des événements importants.",
-   "Faire des signaux de fumée.",
-   "Se déplacer sur l'eau."
+   {
+    "text": "Rappeler des événements importants."
+   },
+   {
+    "text": "Faire des signaux de fumée."
+   },
+   {
+    "text": "Se déplacer sur l'eau."
+   }
   ]
  },
  {
@@ -342,12 +468,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "La crosse"
+   {
+    "text": "La crosse"
+   }
   ],
   "extraChoices": [
-   "Le cerf-volant",
-   "La bicyclette",
-   "Le soccer"
+   {
+    "text": "Le cerf-volant"
+   },
+   {
+    "text": "La bicyclette"
+   },
+   {
+    "text": "Le soccer"
+   }
   ]
  },
  {
@@ -362,12 +496,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "respect"
+   {
+    "text": "respect"
+   }
   ],
   "extraChoices": [
-   "peur",
-   "indifférence",
-   "colère"
+   {
+    "text": "peur"
+   },
+   {
+    "text": "indifférence"
+   },
+   {
+    "text": "colère"
+   }
   ]
  },
  {
@@ -382,12 +524,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "aînés"
+   {
+    "text": "aînés"
+   }
   ],
   "extraChoices": [
-   "enfants",
-   "marchands",
-   "soldats"
+   {
+    "text": "enfants"
+   },
+   {
+    "text": "marchands"
+   },
+   {
+    "text": "soldats"
+   }
   ]
  },
  {
@@ -402,12 +552,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "écriture"
+   {
+    "text": "écriture"
+   }
   ],
   "extraChoices": [
-   "parole",
-   "troc",
-   "famille"
+   {
+    "text": "parole"
+   },
+   {
+    "text": "troc"
+   },
+   {
+    "text": "famille"
+   }
   ]
  },
  {
@@ -422,10 +580,14 @@
    "displayText": true
   },
   "correctChoices": [
-   "Vrai"
+   {
+    "text": "Vrai"
+   }
   ],
   "extraChoices": [
-   "Faux"
+   {
+    "text": "Faux"
+   }
   ]
  },
  {
@@ -440,10 +602,14 @@
    "displayText": true
   },
   "correctChoices": [
-   "Vrai"
+   {
+    "text": "Vrai"
+   }
   ],
   "extraChoices": [
-   "Faux"
+   {
+    "text": "Faux"
+   }
   ]
  },
  {
@@ -458,10 +624,14 @@
    "displayText": true
   },
   "correctChoices": [
-   "Faux"
+   {
+    "text": "Faux"
+   }
   ],
   "extraChoices": [
-   "Vrai"
+   {
+    "text": "Vrai"
+   }
   ]
  },
  {
@@ -476,11 +646,17 @@
    "displayText": true
   },
   "correctChoices": [
-   "Les Iroquoiens communiquent avec un seul esprit."
+   {
+    "text": "Les Iroquoiens communiquent avec un seul esprit."
+   }
   ],
   "extraChoices": [
-   "Chaque élément de la nature a un esprit.",
-   "La tortue est un animal sacré pour les Iroquoiens."
+   {
+    "text": "Chaque élément de la nature a un esprit."
+   },
+   {
+    "text": "La tortue est un animal sacré pour les Iroquoiens."
+   }
   ]
  },
  {
@@ -495,12 +671,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "plantes"
+   {
+    "text": "plantes"
+   }
   ],
   "extraChoices": [
-   "pilules",
-   "pierres précieuses",
-   "livres de médecine"
+   {
+    "text": "pilules"
+   },
+   {
+    "text": "pierres précieuses"
+   },
+   {
+    "text": "livres de médecine"
+   }
   ]
  },
  {
@@ -515,12 +699,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "rêves"
+   {
+    "text": "rêves"
+   }
   ],
   "extraChoices": [
-   "étoiles",
-   "dessins",
-   "nuages"
+   {
+    "text": "étoiles"
+   },
+   {
+    "text": "dessins"
+   },
+   {
+    "text": "nuages"
+   }
   ]
  },
  {
@@ -536,9 +728,15 @@
   },
   "response": "type",
   "correctChoices": [
-   "guérisseur",
-   "le guérisseur",
-   "guerisseur"
+   {
+    "text": "guérisseur"
+   },
+   {
+    "text": "le guérisseur"
+   },
+   {
+    "text": "guerisseur"
+   }
   ]
  },
  {
@@ -554,8 +752,12 @@
   },
   "response": "type",
   "correctChoices": [
-   "troc",
-   "le troc"
+   {
+    "text": "troc"
+   },
+   {
+    "text": "le troc"
+   }
   ]
  },
  {
@@ -570,12 +772,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "L'animisme"
+   {
+    "text": "L'animisme"
+   }
   ],
   "extraChoices": [
-   "Le christianisme",
-   "Le polythéisme",
-   "L'écriture"
+   {
+    "text": "Le christianisme"
+   },
+   {
+    "text": "Le polythéisme"
+   },
+   {
+    "text": "L'écriture"
+   }
   ]
  },
  {
@@ -591,8 +801,12 @@
   },
   "response": "type",
   "correctChoices": [
-   "tortue",
-   "la tortue"
+   {
+    "text": "tortue"
+   },
+   {
+    "text": "la tortue"
+   }
   ]
  },
  {
@@ -608,8 +822,12 @@
   },
   "response": "type",
   "correctChoices": [
-   "mocassin",
-   "le mocassin"
+   {
+    "text": "mocassin"
+   },
+   {
+    "text": "le mocassin"
+   }
   ]
  }
 ]
