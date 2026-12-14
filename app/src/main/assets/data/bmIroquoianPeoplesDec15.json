@@ -1,0 +1,615 @@
+[
+ {
+  "prompt": {
+   "text": "Complète la phrase.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Les échanges se font surtout pendant l'______.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "correctChoices": [
+   "été"
+  ],
+  "extraChoices": [
+   "hiver",
+   "automne",
+   "printemps"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Coche l'intrus.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Quel énoncé ne fait pas partie des raisons pour faire des échanges ?",
+   "lang": "fr",
+   "displayText": true
+  },
+  "correctChoices": [
+   "Agrandir le territoire iroquoien."
+  ],
+  "extraChoices": [
+   "Obtenir des produits rares.",
+   "Échanger les surplus.",
+   "Entretenir de bonnes relations entre les nations."
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Choisis la bonne réponse.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Quelle société échange du maïs, des courges et des haricots lors du troc ?",
+   "lang": "fr",
+   "displayText": true
+  },
+  "correctChoices": [
+   "Les Iroquoiens"
+  ],
+  "extraChoices": [
+   "Les Algonquiens",
+   "Les Européens",
+   "Les Vikings"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Choisis la bonne réponse.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Quelle société échange du cuivre, de la fourrure et des coquillages lors du troc ?",
+   "lang": "fr",
+   "displayText": true
+  },
+  "correctChoices": [
+   "Les Algonquiens"
+  ],
+  "extraChoices": [
+   "Les Iroquoiens",
+   "Les Français",
+   "Les Égyptiens"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Complète la phrase.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Les Iroquoiens se déplacent à pied en suivant les ______ dans la forêt.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "correctChoices": [
+   "sentiers"
+  ],
+  "extraChoices": [
+   "rivières",
+   "routes",
+   "rails"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Complète la phrase.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Sur l'eau, les canots légers et rapides sont faits avec de l'écorce de ______.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "correctChoices": [
+   "bouleau"
+  ],
+  "extraChoices": [
+   "sapin",
+   "chêne",
+   "pin"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Choisis la bonne réponse.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Quel canot peut transporter jusqu'à 20 personnes mais est lourd et plutôt lent ?",
+   "lang": "fr",
+   "displayText": true
+  },
+  "correctChoices": [
+   "Le canot d'écorce d'orme"
+  ],
+  "extraChoices": [
+   "Le canot d'écorce de bouleau",
+   "Le kayak en peau de phoque",
+   "Le voilier"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Écris le bon moyen de transport.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Qui suis-je ? Je suis faite de babiche et de bois.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "response": "type",
+  "correctChoices": [
+   "raquette",
+   "la raquette",
+   "raquettes",
+   "les raquettes"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Choisis le bon moyen de transport.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Qui suis-je ? Je suis rapide, léger et je me déplace sur l'eau.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "correctChoices": [
+   "Canot d'écorce de bouleau"
+  ],
+  "extraChoices": [
+   "Toboggan",
+   "Raquettes",
+   "Canot d'écorce d'orme"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Écris le bon moyen de transport.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Qui suis-je ? Je suis utile pour transporter de lourdes charges sur la neige.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "response": "type",
+  "correctChoices": [
+   "toboggan",
+   "le toboggan"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Choisis le vêtement qui correspond à la définition.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Vêtement attaché à la taille et qui ressemble à une jupe :",
+   "lang": "fr",
+   "displayText": true
+  },
+  "correctChoices": [
+   "Le pagne"
+  ],
+  "extraChoices": [
+   "La jambière",
+   "Le mocassin",
+   "La mitaine"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Choisis le vêtement qui correspond à la définition.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Vêtement qui couvre et protège la jambe :",
+   "lang": "fr",
+   "displayText": true
+  },
+  "correctChoices": [
+   "La jambière"
+  ],
+  "extraChoices": [
+   "Le mocassin",
+   "La tunique",
+   "La cape"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Résous la charade.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Mon premier est le féminin de ton (ta). Mon deuxième est un nom de la même famille que tousser (toux). Mon troisième se compte en années (âge). Mon tout décore le corps des Iroquoiens :",
+   "lang": "fr",
+   "displayText": true
+  },
+  "response": "type",
+  "correctChoices": [
+   "tatouage",
+   "le tatouage"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Résous la charade.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Mon premier sert à coller (colle). Mon deuxième est le meuble sur lequel tu dors (lit). Mon tout est fabriqué avec des coquillages ou des pierres :",
+   "lang": "fr",
+   "displayText": true
+  },
+  "response": "type",
+  "correctChoices": [
+   "collier",
+   "un collier",
+   "le collier"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Choisis l'utilité de cet objet.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Quelle est l'utilité du panier tressé chez les Iroquoiens ?",
+   "lang": "fr",
+   "displayText": true
+  },
+  "correctChoices": [
+   "Récolter des fruits et des légumes."
+  ],
+  "extraChoices": [
+   "Cuire les aliments.",
+   "Rappeler des événements importants.",
+   "Chasser les mauvais esprits."
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Choisis l'utilité de cet objet.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Quelle est l'utilité du wampum chez les Iroquoiens ?",
+   "lang": "fr",
+   "displayText": true
+  },
+  "correctChoices": [
+   "Rappeler des événements importants."
+  ],
+  "extraChoices": [
+   "Récolter des fruits et des légumes.",
+   "Cuire les aliments.",
+   "Glisser sur la neige."
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Choisis l'utilité de cet objet.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Quelle est l'utilité du pot en argile chez les Iroquoiens ?",
+   "lang": "fr",
+   "displayText": true
+  },
+  "correctChoices": [
+   "Cuire les aliments."
+  ],
+  "extraChoices": [
+   "Rappeler des événements importants.",
+   "Faire des signaux de fumée.",
+   "Se déplacer sur l'eau."
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Choisis la bonne réponse.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Quel sport d'équipe iroquoien se joue avec un bâton muni d'un filet et une balle de cuir ?",
+   "lang": "fr",
+   "displayText": true
+  },
+  "correctChoices": [
+   "La crosse"
+  ],
+  "extraChoices": [
+   "Le cerf-volant",
+   "La bicyclette",
+   "Le soccer"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Complète la phrase.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Les Iroquoiens traitent la nature avec ______.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "correctChoices": [
+   "respect"
+  ],
+  "extraChoices": [
+   "peur",
+   "indifférence",
+   "colère"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Complète la phrase.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Les ______ transmettent leurs connaissances aux plus jeunes.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "correctChoices": [
+   "aînés"
+  ],
+  "extraChoices": [
+   "enfants",
+   "marchands",
+   "soldats"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Complète la phrase.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Chez les Iroquoiens, il n'y a pas de système d'______.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "correctChoices": [
+   "écriture"
+  ],
+  "extraChoices": [
+   "parole",
+   "troc",
+   "famille"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Indique si l'énoncé est vrai ou faux.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Les aînés racontent les événements importants de leur nation.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "correctChoices": [
+   "Vrai"
+  ],
+  "extraChoices": [
+   "Faux"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Indique si l'énoncé est vrai ou faux.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Les techniques de fabrication des objets sont transmises oralement.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "correctChoices": [
+   "Vrai"
+  ],
+  "extraChoices": [
+   "Faux"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Indique si l'énoncé est vrai ou faux.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Vers 1500, les Iroquoiens écrivent leurs légendes dans des livres.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "correctChoices": [
+   "Faux"
+  ],
+  "extraChoices": [
+   "Vrai"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Coche l'énoncé qui est faux.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Lequel de ces énoncés est faux ?",
+   "lang": "fr",
+   "displayText": true
+  },
+  "correctChoices": [
+   "Les Iroquoiens communiquent avec un seul esprit."
+  ],
+  "extraChoices": [
+   "Chaque élément de la nature a un esprit.",
+   "La tortue est un animal sacré pour les Iroquoiens."
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Complète la phrase.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Le guérisseur soigne les maladies et les blessures à l'aide des ______.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "correctChoices": [
+   "plantes"
+  ],
+  "extraChoices": [
+   "pilules",
+   "pierres précieuses",
+   "livres de médecine"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Complète la phrase.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Chez les Iroquoiens, le guérisseur peut donner un sens aux ______.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "correctChoices": [
+   "rêves"
+  ],
+  "extraChoices": [
+   "étoiles",
+   "dessins",
+   "nuages"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Trouve le mot correspondant à la définition.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Personne qui communique avec les esprits et qui guérit les malades :",
+   "lang": "fr",
+   "displayText": true
+  },
+  "response": "type",
+  "correctChoices": [
+   "guérisseur",
+   "le guérisseur",
+   "guerisseur"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Trouve le mot correspondant à la définition.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Nom donné aux échanges de produits entre les Autochtones :",
+   "lang": "fr",
+   "displayText": true
+  },
+  "response": "type",
+  "correctChoices": [
+   "troc",
+   "le troc"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Trouve le mot correspondant à la définition.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Spiritualité selon laquelle tous les éléments de la nature possèdent un esprit :",
+   "lang": "fr",
+   "displayText": true
+  },
+  "correctChoices": [
+   "L'animisme"
+  ],
+  "extraChoices": [
+   "Le christianisme",
+   "Le polythéisme",
+   "L'écriture"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Trouve le mot correspondant à la définition.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Pour les Iroquoiens, quel est l'animal sacré qui a une place importante dans la création du monde ?",
+   "lang": "fr",
+   "displayText": true
+  },
+  "response": "type",
+  "correctChoices": [
+   "tortue",
+   "la tortue"
+  ]
+ },
+ {
+  "prompt": {
+   "text": "Trouve le mot correspondant à la définition.",
+   "lang": "fr",
+   "displayText": true
+  },
+  "question": {
+   "text": "Chaussure en cuir souple portée par les Iroquoiens :",
+   "lang": "fr",
+   "displayText": true
+  },
+  "response": "type",
+  "correctChoices": [
+   "mocassin",
+   "le mocassin"
+  ]
+ }
+]
