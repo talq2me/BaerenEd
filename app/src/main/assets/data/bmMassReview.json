@@ -12,11 +12,21 @@
   },
   "response": "type",
   "correctChoices": [
-   "2500",
-   "2,500",
-   "2500 kg",
-   "2,500 kg",
-   "2500kg"
+   {
+    "text": "2500"
+   },
+   {
+    "text": "2,500"
+   },
+   {
+    "text": "2500 kg"
+   },
+   {
+    "text": "2,500 kg"
+   },
+   {
+    "text": "2500kg"
+   }
   ]
  },
  {
@@ -31,12 +41,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "20 000 kg"
+   {
+    "text": "20 000 kg"
+   }
   ],
   "extraChoices": [
-   "2 000 kg",
-   "200 kg",
-   "200 000 kg"
+   {
+    "text": "2 000 kg"
+   },
+   {
+    "text": "200 kg"
+   },
+   {
+    "text": "200 000 kg"
+   }
   ]
  },
  {
@@ -51,12 +69,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "0.6 kg"
+   {
+    "text": "0.6 kg"
+   }
   ],
   "extraChoices": [
-   "6 kg",
-   "0.06 kg",
-   "60 kg"
+   {
+    "text": "6 kg"
+   },
+   {
+    "text": "0.06 kg"
+   },
+   {
+    "text": "60 kg"
+   }
   ]
  },
  {
@@ -72,12 +98,24 @@
   },
   "response": "type",
   "correctChoices": [
-   "30000",
-   "30,000",
-   "30 000",
-   "30000 g",
-   "30,000 g",
-   "30000g"
+   {
+    "text": "30000"
+   },
+   {
+    "text": "30,000"
+   },
+   {
+    "text": "30 000"
+   },
+   {
+    "text": "30000 g"
+   },
+   {
+    "text": "30,000 g"
+   },
+   {
+    "text": "30000g"
+   }
   ]
  },
  {
@@ -92,12 +130,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "0.001 g"
+   {
+    "text": "0.001 g"
+   }
   ],
   "extraChoices": [
-   "0.01 g",
-   "0.1 g",
-   "1 000 g"
+   {
+    "text": "0.01 g"
+   },
+   {
+    "text": "0.1 g"
+   },
+   {
+    "text": "1 000 g"
+   }
   ]
  },
  {
@@ -112,12 +158,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "3 000 g"
+   {
+    "text": "3 000 g"
+   }
   ],
   "extraChoices": [
-   "300 g",
-   "30 000 g",
-   "30 g"
+   {
+    "text": "300 g"
+   },
+   {
+    "text": "30 000 g"
+   },
+   {
+    "text": "30 g"
+   }
   ]
  },
  {
@@ -132,12 +186,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "1000"
+   {
+    "text": "1000"
+   }
   ],
   "extraChoices": [
-   "100",
-   "10",
-   "10 000"
+   {
+    "text": "100"
+   },
+   {
+    "text": "10"
+   },
+   {
+    "text": "10 000"
+   }
   ]
  },
  {
@@ -152,10 +214,14 @@
    "displayText": true
   },
   "correctChoices": [
-   "multiply (x)"
+   {
+    "text": "multiply (x)"
+   }
   ],
   "extraChoices": [
-   "divide (÷)"
+   {
+    "text": "divide (÷)"
+   }
   ]
  },
  {
@@ -170,12 +236,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "1000"
+   {
+    "text": "1000"
+   }
   ],
   "extraChoices": [
-   "100",
-   "10",
-   "10 000"
+   {
+    "text": "100"
+   },
+   {
+    "text": "10"
+   },
+   {
+    "text": "10 000"
+   }
   ]
  },
  {
@@ -190,10 +264,14 @@
    "displayText": true
   },
   "correctChoices": [
-   "divide (÷)"
+   {
+    "text": "divide (÷)"
+   }
   ],
   "extraChoices": [
-   "multiply (x)"
+   {
+    "text": "multiply (x)"
+   }
   ]
  },
  {
@@ -208,12 +286,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "1000"
+   {
+    "text": "1000"
+   }
   ],
   "extraChoices": [
-   "100",
-   "10",
-   "10 000"
+   {
+    "text": "100"
+   },
+   {
+    "text": "10"
+   },
+   {
+    "text": "10 000"
+   }
   ]
  },
  {
@@ -228,10 +314,14 @@
    "displayText": true
   },
   "correctChoices": [
-   "multiply (x)"
+   {
+    "text": "multiply (x)"
+   }
   ],
   "extraChoices": [
-   "divide (÷)"
+   {
+    "text": "divide (÷)"
+   }
   ]
  },
  {
@@ -246,12 +336,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "220 g"
+   {
+    "text": "220 g"
+   }
   ],
   "extraChoices": [
-   "22 g",
-   "2 200 g",
-   "0.022 g"
+   {
+    "text": "22 g"
+   },
+   {
+    "text": "2 200 g"
+   },
+   {
+    "text": "0.022 g"
+   }
   ]
  },
  {
@@ -267,11 +365,21 @@
   },
   "response": "type",
   "correctChoices": [
-   "4800",
-   "4,800",
-   "4800 g",
-   "4,800 g",
-   "4800g"
+   {
+    "text": "4800"
+   },
+   {
+    "text": "4,800"
+   },
+   {
+    "text": "4800 g"
+   },
+   {
+    "text": "4,800 g"
+   },
+   {
+    "text": "4800g"
+   }
   ]
  },
  {
@@ -286,12 +394,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "3.356 kg"
+   {
+    "text": "3.356 kg"
+   }
   ],
   "extraChoices": [
-   "33.56 kg",
-   "0.3356 kg",
-   "335.6 kg"
+   {
+    "text": "33.56 kg"
+   },
+   {
+    "text": "0.3356 kg"
+   },
+   {
+    "text": "335.6 kg"
+   }
   ]
  },
  {
@@ -306,12 +422,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "0.7037 kg"
+   {
+    "text": "0.7037 kg"
+   }
   ],
   "extraChoices": [
-   "7.037 kg",
-   "70.37 kg",
-   "0.07037 kg"
+   {
+    "text": "7.037 kg"
+   },
+   {
+    "text": "70.37 kg"
+   },
+   {
+    "text": "0.07037 kg"
+   }
   ]
  },
  {
@@ -326,12 +450,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "96 700 mg"
+   {
+    "text": "96 700 mg"
+   }
   ],
   "extraChoices": [
-   "9 670 mg",
-   "967 000 mg",
-   "0.0967 mg"
+   {
+    "text": "9 670 mg"
+   },
+   {
+    "text": "967 000 mg"
+   },
+   {
+    "text": "0.0967 mg"
+   }
   ]
  },
  {
@@ -346,12 +478,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "0.365 t"
+   {
+    "text": "0.365 t"
+   }
   ],
   "extraChoices": [
-   "3.65 t",
-   "36.5 t",
-   "0.0365 t"
+   {
+    "text": "3.65 t"
+   },
+   {
+    "text": "36.5 t"
+   },
+   {
+    "text": "0.0365 t"
+   }
   ]
  },
  {
@@ -366,12 +506,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "8.009 g"
+   {
+    "text": "8.009 g"
+   }
   ],
   "extraChoices": [
-   "80.09 g",
-   "0.8009 g",
-   "800.9 g"
+   {
+    "text": "80.09 g"
+   },
+   {
+    "text": "0.8009 g"
+   },
+   {
+    "text": "800.9 g"
+   }
   ]
  },
  {
@@ -386,12 +534,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "0.125 t"
+   {
+    "text": "0.125 t"
+   }
   ],
   "extraChoices": [
-   "1.25 t",
-   "0.0125 t",
-   "12.5 t"
+   {
+    "text": "1.25 t"
+   },
+   {
+    "text": "0.0125 t"
+   },
+   {
+    "text": "12.5 t"
+   }
   ]
  },
  {
@@ -406,12 +562,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "400 kg"
+   {
+    "text": "400 kg"
+   }
   ],
   "extraChoices": [
-   "40 kg",
-   "4 000 kg",
-   "0.0004 kg"
+   {
+    "text": "40 kg"
+   },
+   {
+    "text": "4 000 kg"
+   },
+   {
+    "text": "0.0004 kg"
+   }
   ]
  },
  {
@@ -427,9 +591,15 @@
   },
   "response": "type",
   "correctChoices": [
-   "4",
-   "4 kg",
-   "4kg"
+   {
+    "text": "4"
+   },
+   {
+    "text": "4 kg"
+   },
+   {
+    "text": "4kg"
+   }
   ]
  },
  {
@@ -444,12 +614,20 @@
    "displayText": true
   },
   "correctChoices": [
-   "1.629 t"
+   {
+    "text": "1.629 t"
+   }
   ],
   "extraChoices": [
-   "1.535 t",
-   "1.654 t",
-   "1.543 t"
+   {
+    "text": "1.535 t"
+   },
+   {
+    "text": "1.654 t"
+   },
+   {
+    "text": "1.543 t"
+   }
   ]
  },
  {
@@ -465,11 +643,21 @@
   },
   "response": "type",
   "correctChoices": [
-   "1510",
-   "1,510",
-   "1510 kg",
-   "1,510 kg",
-   "1510kg"
+   {
+    "text": "1510"
+   },
+   {
+    "text": "1,510"
+   },
+   {
+    "text": "1510 kg"
+   },
+   {
+    "text": "1,510 kg"
+   },
+   {
+    "text": "1510kg"
+   }
   ]
  }
 ]
