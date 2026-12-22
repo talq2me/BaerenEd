@@ -6972,6 +6972,16 @@ BEGIN
     );
   END IF;
 
+  -- Reset first so a stale last_reset cannot wipe prize_unlocked when Extra 10 minutes
+  -- calls af_reward_time_add (that RPC now runs af_daily_reset before granting minutes).
+  PERFORM af_daily_reset(p_profile);
+
+  SELECT
+    NULLIF(trim(ud.prize_unlocked), '')
+  INTO v_prize_unlocked
+  FROM user_data ud
+  WHERE ud.profile = p_profile;
+
   IF v_prize_unlocked IS NOT NULL THEN
     RETURN jsonb_build_object(
       'prize_unlocked', v_prize_unlocked,
@@ -7869,6 +7879,9 @@ GRANT EXECUTE ON FUNCTION af_reward_time_expire(TEXT, BOOLEAN) TO anon, authenti
 -- reports/banked_time.html — positive minutes add, negative minutes remove.
 
 -- Parent path: add/remove minutes on banked_mins (no active session) or extend/shrink active reward_time_expiry.
+-- Runs af_daily_reset first so a later BaerenLock refresh cannot wipe minutes that were added
+-- before today's reset (last_reset still yesterday). After reset, last_reset is today and the
+-- added minutes survive the tablet refresh.
 
 CREATE OR REPLACE FUNCTION af_reward_time_add(p_profile TEXT, p_minutes INTEGER)
 RETURNS VOID
@@ -7881,6 +7894,11 @@ BEGIN
     IF p_minutes IS NULL OR p_minutes = 0 THEN
         RETURN;
     END IF;
+
+    -- BaerenLock downloadUserDataFromCloud() calls af_daily_reset before reading banked_mins.
+    -- If the parent adds time while last_reset is still yesterday, that refresh zeros the grant.
+    PERFORM af_daily_reset(p_profile);
+    v_now := (NOW() AT TIME ZONE 'America/Toronto');
 
     IF p_minutes > 0 THEN
         UPDATE user_data

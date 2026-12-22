@@ -36,6 +36,16 @@ BEGIN
     );
   END IF;
 
+  -- Reset first so a stale last_reset cannot wipe prize_unlocked when Extra 10 minutes
+  -- calls af_reward_time_add (that RPC now runs af_daily_reset before granting minutes).
+  PERFORM af_daily_reset(p_profile);
+
+  SELECT
+    NULLIF(trim(ud.prize_unlocked), '')
+  INTO v_prize_unlocked
+  FROM user_data ud
+  WHERE ud.profile = p_profile;
+
   IF v_prize_unlocked IS NOT NULL THEN
     RETURN jsonb_build_object(
       'prize_unlocked', v_prize_unlocked,
