@@ -538,6 +538,23 @@
             return Date.parse(s);
         }
 
+        async function ensureDailyReset(kid) {
+            const response = await fetch(`${supabaseUrl}/rest/v1/rpc/af_daily_reset`, {
+                method: 'POST',
+                headers: {
+                    'apikey': supabaseKey,
+                    'Authorization': `Bearer ${supabaseKey}`,
+                    'Content-Type': 'application/json',
+                    'Prefer': 'return=minimal'
+                },
+                body: JSON.stringify({ p_profile: kid })
+            });
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(`Daily reset failed for ${kid}: ${response.status} ${errorText}`);
+            }
+        }
+
         async function fetchRewardTimeStateRpc(kid) {
             const response = await fetch(`${supabaseUrl}/rest/v1/rpc/af_get_reward_time_state`, {
                 method: 'POST',
@@ -740,6 +757,9 @@
             const delta = mode === 'remove' ? -amount : amount;
 
             try {
+                // Reset first so BaerenLock's next refresh cannot wipe this grant.
+                await ensureDailyReset(profile);
+
                 const response = await fetch(`${supabaseUrl}/rest/v1/rpc/af_reward_time_add`, {
                     method: 'POST',
                     headers: {
@@ -893,6 +913,13 @@
             }
 
             try {
+                // Apply today's reset before reading, so leftover minutes are not shown
+                // and a later BaerenLock refresh does not zero time the parent just added.
+                await Promise.all([
+                    ensureDailyReset('AM'),
+                    ensureDailyReset('BM')
+                ]);
+
                 // Fetch data for both kids in parallel
                 const [amData, bmData] = await Promise.all([
                     fetchKidData('AM'),

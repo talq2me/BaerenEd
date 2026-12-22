@@ -3,6 +3,9 @@
 -- reports/banked_time.html — positive minutes add, negative minutes remove.
 
 -- Parent path: add/remove minutes on banked_mins (no active session) or extend/shrink active reward_time_expiry.
+-- Runs af_daily_reset first so a later BaerenLock refresh cannot wipe minutes that were added
+-- before today's reset (last_reset still yesterday). After reset, last_reset is today and the
+-- added minutes survive the tablet refresh.
 
 CREATE OR REPLACE FUNCTION af_reward_time_add(p_profile TEXT, p_minutes INTEGER)
 RETURNS VOID
@@ -15,6 +18,11 @@ BEGIN
     IF p_minutes IS NULL OR p_minutes = 0 THEN
         RETURN;
     END IF;
+
+    -- BaerenLock downloadUserDataFromCloud() calls af_daily_reset before reading banked_mins.
+    -- If the parent adds time while last_reset is still yesterday, that refresh zeros the grant.
+    PERFORM af_daily_reset(p_profile);
+    v_now := (NOW() AT TIME ZONE 'America/Toronto');
 
     IF p_minutes > 0 THEN
         UPDATE user_data
